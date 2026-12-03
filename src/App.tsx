@@ -8,6 +8,7 @@ import { TopBar, type ActiveView } from './components/TopBar';
 import { ArcadeHub } from './components/ArcadeHub';
 import { EquationBreaker } from './components/EquationBreaker';
 import { SlopeSniper } from './components/SlopeSniper';
+import { IntersectionPoint } from './components/IntersectionPoint';
 
 export default function App() {
   const [activeView, setActiveView] = useState<ActiveView>('hub');
@@ -21,6 +22,11 @@ export default function App() {
   const [ssStreak, setSsStreak] = useState(0);
   const [ssBestStreak, setSsBestStreak] = useState(0);
   const [ssTotalSolved, setSsTotalSolved] = useState(0);
+
+  // Intersection Point stats
+  const [ipStreak, setIpStreak] = useState(0);
+  const [ipBestStreak, setIpBestStreak] = useState(0);
+  const [ipTotalSolved, setIpTotalSolved] = useState(0);
 
   const handleNavigate = (view: ActiveView, sectionId?: string) => {
     setActiveView(view);
@@ -58,6 +64,17 @@ export default function App() {
     }
   };
 
+  const handleIpSolved = (hadError: boolean) => {
+    setIpTotalSolved((prev) => prev + 1);
+    if (!hadError) {
+      setIpStreak((prev) => {
+        const next = prev + 1;
+        setIpBestStreak((best) => Math.max(best, next));
+        return next;
+      });
+    }
+  };
+
   return (
     <div className="min-h-screen flex flex-col bg-[#F7F8FA] text-slate-900">
       <TopBar activeView={activeView} onNavigate={handleNavigate} />
@@ -65,10 +82,11 @@ export default function App() {
       <div className="flex-1">
         {activeView === 'hub' ? (
           <ArcadeHub
-            bestStreak={Math.max(ebBestStreak, ssBestStreak)}
-            totalSolved={ebTotalSolved + ssTotalSolved}
+            bestStreak={Math.max(ebBestStreak, ssBestStreak, ipBestStreak)}
+            totalSolved={ebTotalSolved + ssTotalSolved + ipTotalSolved}
             onLaunchEquationBreaker={() => handleNavigate('equation-breaker')}
             onLaunchSlopeSniper={() => handleNavigate('slope-sniper')}
+            onLaunchIntersectionPoint={() => handleNavigate('intersection-point')}
           />
         ) : activeView === 'equation-breaker' ? (
           <EquationBreaker
@@ -78,7 +96,7 @@ export default function App() {
             onProblemSolved={handleEbSolved}
             onAlgebraError={() => setEbStreak(0)}
           />
-        ) : (
+        ) : activeView === 'slope-sniper' ? (
           <SlopeSniper
             streak={ssStreak}
             bestStreak={ssBestStreak}
@@ -86,13 +104,21 @@ export default function App() {
             onProblemSolved={handleSsSolved}
             onShotMissed={() => setSsStreak(0)}
           />
+        ) : (
+          <IntersectionPoint
+            streak={ipStreak}
+            bestStreak={ipBestStreak}
+            totalSolved={ipTotalSolved}
+            onProblemSolved={handleIpSolved}
+            onSystemMissed={() => setIpStreak(0)}
+          />
         )}
       </div>
 
       <footer className="border-t border-slate-200 bg-white">
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
-          <span>Math 1 Arcade v1.4 · California Common Core High School Math 1</span>
-          <span>Standards A-REI.B.3 · F-IF.B.4 · F-LE.A.2</span>
+          <span>Math 1 Arcade v1.5 · California Common Core High School Math 1</span>
+          <span>Standards A-REI.B.3 · F-IF.B.4 · F-LE.A.2 · A-REI.C.6</span>
         </div>
       </footer>
     </div>

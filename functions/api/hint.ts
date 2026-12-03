@@ -7,6 +7,7 @@ interface CoordinateInput {
 }
 
 interface HintRequestBody {
+  game?: string;
   gameType?: string;
   difficulty?: string;
   originalEquation?: string;
@@ -18,6 +19,9 @@ interface HintRequestBody {
   hazardCoordinates?: CoordinateInput[];
   currentM?: string;
   currentB?: number | string;
+  equation1?: string;
+  equation2?: string;
+  currentWork?: string;
 }
 
 export interface FunctionContext {
@@ -98,13 +102,48 @@ export async function onRequestPost(context: FunctionContext): Promise<Response>
     return jsonResponse({ error: 'Invalid JSON request body.' }, 400);
   }
 
-  const gameType = body.gameType === 'Slope Sniper' ? 'Slope Sniper' : 'Equation Breaker';
+  const gameId = body.game || body.gameType;
+  const gameType =
+    gameId === 'Slope Sniper'
+      ? 'Slope Sniper'
+      : gameId === 'Intersection Point'
+        ? 'Intersection Point'
+        : 'Equation Breaker';
   const lastError = typeof body.lastError === 'string' ? body.lastError.trim() : '';
 
   let systemInstruction = '';
   let promptLines: string[] = [];
 
-  if (gameType === 'Slope Sniper') {
+  if (gameType === 'Intersection Point') {
+    const equation1 = typeof body.equation1 === 'string' ? body.equation1.trim() : '';
+    const equation2 = typeof body.equation2 === 'string' ? body.equation2.trim() : '';
+    const currentWork = typeof body.currentWork === 'string' ? body.currentWork.trim() : '';
+
+    if (!equation1 || !equation2 || equation1.length > 120 || equation2.length > 120) {
+      return jsonResponse({ error: 'Both system equations are required.' }, 400);
+    }
+
+    systemInstruction = [
+      'You are the ship\'s tactical AI co-pilot aboard an orbital defense cruiser in the Math 1 game "Orbital Triangulation Defense" (CA CCSS A-REI.C.6).',
+      'The commander is locking two laser equations onto an enemy drone or classifying parallel/overlapping beam anomalies.',
+      'Rules:',
+      '1. NEVER reveal the target coordinates (x, y) and NEVER directly state "No Solution" or "Infinite Solutions" as the final answer.',
+      '2. Give ONE concise tactical algebraic clue tailored to the active mode and current telemetry:',
+      '   - Cadet mode: help calibrate Cannon 2\'s y-intercept b or slope m (rise/run) so its beam crosses Cannon 1 right on the pulsing drone.',
+      '   - Tactical mode: suggest substituting Eq. 1 (y = mx + b) into Eq. 2 or picking an elimination multiplier to cancel a variable.',
+      '   - Commander mode: suggest a specific integer multiplier for Eq. 1 or Eq. 2 to make x or y coefficients opposites, or suggest checking whether both variables cancel out.',
+      '3. Keep your transmission to 1 or 2 crisp sentences (under 45 words). Plain text only (no LaTeX dollar signs or markdown).',
+    ].join('\n');
+
+    promptLines = [
+      `Tactical mode: ${typeof body.difficulty === 'string' ? body.difficulty : 'tactical'}`,
+      `Laser Cannon 1 (Eq. 1): ${equation1}`,
+      `Laser Cannon 2 (Eq. 2): ${equation2}`,
+      currentWork ? `Telemetry / current work: ${currentWork}` : 'Telemetry / current work: Systems standing by',
+      lastError ? `Recent shield impact diagnostic: ${lastError}` : '',
+      'Transmit one concise algebraic clue to guide the next move without revealing the target coordinates.',
+    ].filter(Boolean);
+  } else if (gameType === 'Slope Sniper') {
     const rawTargets = Array.isArray(body.targetCoordinates) ? body.targetCoordinates : [];
     const targets = rawTargets
       .filter((pt): pt is { x: number; y: number; label?: string } =>

@@ -1,6 +1,6 @@
 import React from 'react';
 
-export type ActiveView = 'hub' | 'equation-breaker' | 'slope-sniper';
+export type ActiveView = 'hub' | 'equation-breaker' | 'slope-sniper' | 'intersection-point';
 
 interface TopBarProps {
   activeView: ActiveView;
@@ -20,7 +20,7 @@ export const TopBar: React.FC<TopBarProps> = ({ activeView, onNavigate }) => {
           Math 1 Arcade
         </button>
 
-        {/* Zone 2: 4 concise single-line nav links */}
+        {/* Zone 2: 5 concise single-line nav links */}
         <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600">
           <button
             type="button"
@@ -54,6 +54,17 @@ export const TopBar: React.FC<TopBarProps> = ({ activeView, onNavigate }) => {
             }`}
           >
             Slope Sniper
+          </button>
+          <button
+            type="button"
+            onClick={() => onNavigate('intersection-point')}
+            className={`whitespace-nowrap shrink-0 py-1 border-b-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
+              activeView === 'intersection-point'
+                ? 'border-blue-600 text-slate-900'
+                : 'border-transparent hover:text-slate-900 hover:border-slate-300'
+            }`}
+          >
+            Intersection Point
           </button>
           <button
             type="button"
