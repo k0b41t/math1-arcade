@@ -1,6 +1,6 @@
 import React from 'react';
 
-export type ActiveView = 'hub' | 'equation-breaker';
+export type ActiveView = 'hub' | 'equation-breaker' | 'slope-sniper';
 
 interface TopBarProps {
   activeView: ActiveView;
@@ -46,17 +46,21 @@ export const TopBar: React.FC<TopBarProps> = ({ activeView, onNavigate }) => {
           </button>
           <button
             type="button"
+            onClick={() => onNavigate('slope-sniper')}
+            className={`whitespace-nowrap shrink-0 py-1 border-b-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
+              activeView === 'slope-sniper'
+                ? 'border-blue-600 text-slate-900'
+                : 'border-transparent hover:text-slate-900 hover:border-slate-300'
+            }`}
+          >
+            Slope Sniper
+          </button>
+          <button
+            type="button"
             onClick={() => onNavigate('hub', 'standards')}
             className="whitespace-nowrap shrink-0 py-1 border-b-2 border-transparent hover:text-slate-900 hover:border-slate-300 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
           >
             Standards
-          </button>
-          <button
-            type="button"
-            onClick={() => onNavigate('hub', 'how-it-works')}
-            className="whitespace-nowrap shrink-0 py-1 border-b-2 border-transparent hover:text-slate-900 hover:border-slate-300 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
-          >
-            How It Works
           </button>
         </nav>
 

@@ -7,12 +7,20 @@ import { useState } from 'react';
 import { TopBar, type ActiveView } from './components/TopBar';
 import { ArcadeHub } from './components/ArcadeHub';
 import { EquationBreaker } from './components/EquationBreaker';
+import { SlopeSniper } from './components/SlopeSniper';
 
 export default function App() {
   const [activeView, setActiveView] = useState<ActiveView>('hub');
-  const [streak, setStreak] = useState(0);
-  const [bestStreak, setBestStreak] = useState(0);
-  const [totalSolved, setTotalSolved] = useState(0);
+
+  // Equation Breaker stats
+  const [ebStreak, setEbStreak] = useState(0);
+  const [ebBestStreak, setEbBestStreak] = useState(0);
+  const [ebTotalSolved, setEbTotalSolved] = useState(0);
+
+  // Slope Sniper stats
+  const [ssStreak, setSsStreak] = useState(0);
+  const [ssBestStreak, setSsBestStreak] = useState(0);
+  const [ssTotalSolved, setSsTotalSolved] = useState(0);
 
   const handleNavigate = (view: ActiveView, sectionId?: string) => {
     setActiveView(view);
@@ -28,19 +36,26 @@ export default function App() {
     }
   };
 
-  const handleProblemSolved = (hadError: boolean) => {
-    setTotalSolved((prev) => prev + 1);
+  const handleEbSolved = (hadError: boolean) => {
+    setEbTotalSolved((prev) => prev + 1);
     if (!hadError) {
-      setStreak((prev) => {
+      setEbStreak((prev) => {
         const next = prev + 1;
-        setBestStreak((best) => Math.max(best, next));
+        setEbBestStreak((best) => Math.max(best, next));
         return next;
       });
     }
   };
 
-  const handleAlgebraError = () => {
-    setStreak(0);
+  const handleSsSolved = (hadMiss: boolean) => {
+    setSsTotalSolved((prev) => prev + 1);
+    if (!hadMiss) {
+      setSsStreak((prev) => {
+        const next = prev + 1;
+        setSsBestStreak((best) => Math.max(best, next));
+        return next;
+      });
+    }
   };
 
   return (
@@ -50,25 +65,34 @@ export default function App() {
       <div className="flex-1">
         {activeView === 'hub' ? (
           <ArcadeHub
-            bestStreak={bestStreak}
-            totalSolved={totalSolved}
+            bestStreak={Math.max(ebBestStreak, ssBestStreak)}
+            totalSolved={ebTotalSolved + ssTotalSolved}
             onLaunchEquationBreaker={() => handleNavigate('equation-breaker')}
+            onLaunchSlopeSniper={() => handleNavigate('slope-sniper')}
+          />
+        ) : activeView === 'equation-breaker' ? (
+          <EquationBreaker
+            streak={ebStreak}
+            bestStreak={ebBestStreak}
+            totalSolved={ebTotalSolved}
+            onProblemSolved={handleEbSolved}
+            onAlgebraError={() => setEbStreak(0)}
           />
         ) : (
-          <EquationBreaker
-            streak={streak}
-            bestStreak={bestStreak}
-            totalSolved={totalSolved}
-            onProblemSolved={handleProblemSolved}
-            onAlgebraError={handleAlgebraError}
+          <SlopeSniper
+            streak={ssStreak}
+            bestStreak={ssBestStreak}
+            totalSolved={ssTotalSolved}
+            onProblemSolved={handleSsSolved}
+            onShotMissed={() => setSsStreak(0)}
           />
         )}
       </div>
 
       <footer className="border-t border-slate-200 bg-white">
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
-          <span>Math 1 Arcade v1.3 · California Common Core High School Math 1</span>
-          <span>Standard A-REI.B.3 · Step-by-Step Linear Equation Practice</span>
+          <span>Math 1 Arcade v1.4 · California Common Core High School Math 1</span>
+          <span>Standards A-REI.B.3 · F-IF.B.4 · F-LE.A.2</span>
         </div>
       </footer>
     </div>
