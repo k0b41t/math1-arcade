@@ -231,7 +231,11 @@ export const IntersectionPoint: React.FC<IntersectionPointProps> = ({
     restartMission(nextMode);
   };
 
-  const triggerShieldImpact = (title: string, message: string, guessedCoord?: { x: number; y: number } | null) => {
+  const triggerShieldImpact = (
+    title: string,
+    message: string,
+    guessedCoord?: { x: number; y: number } | null
+  ) => {
     playShieldAlarmFx(soundEnabled);
     setShieldFlash(true);
     window.setTimeout(() => setShieldFlash(false), 380);
@@ -298,12 +302,12 @@ export const IntersectionPoint: React.FC<IntersectionPointProps> = ({
       triggerTargetDestroyed(
         sol,
         `TARGET DESTROYED AT (${sol.x}, ${sol.y})`,
-        `Crossfire locked! Beam 1 (${problem.eq1Display}) and Cannon 2 (y = ${cannon2M}x ${cannon2B >= 0 ? `+ ${cannon2B}` : `- ${Math.abs(cannon2B)}`}) triangulated the drone at (${sol.x}, ${sol.y}).`
+        `Crossfire locked! Cannon 1 (${problem.eq1Display}) and Cannon 2 (y = ${cannon2M}x ${cannon2B >= 0 ? `+ ${cannon2B}` : `- ${Math.abs(cannon2B)}`}) triangulated the drone at (${sol.x}, ${sol.y}).`
       );
     } else if (parallelToBeam1) {
       triggerShieldImpact(
         'PARALLEL BEAM MISFIRE',
-        `Cannon 2 slope (m = ${cannon2M}) matches Beam 1, so the beams never cross. Change slope m₂ so your beam intersects Beam 1 on the drone.`
+        `Cannon 2 slope (m = ${cannon2M}) matches Cannon 1, so the beams never cross. Change slope m₂ so your beam intersects Cannon 1 on the drone.`
       );
     } else {
       const beamYAtDroneX = cannon2M * sol.x + cannon2B;
@@ -467,7 +471,6 @@ export const IntersectionPoint: React.FC<IntersectionPointProps> = ({
 
   const beam2Pts = useMemo(() => {
     if (mode === 'cadet') {
-      // y = cannon2M * x + cannon2B => -cannon2M*x + y = cannon2B
       return getLinePerimeterEndpoints(-cannon2M, 1, cannon2B);
     }
     return getLinePerimeterEndpoints(problem.eq2.A, problem.eq2.B, problem.eq2.C);
@@ -482,23 +485,24 @@ export const IntersectionPoint: React.FC<IntersectionPointProps> = ({
 
   return (
     <main className="max-w-[1200px] mx-auto px-4 sm:px-6 py-6 sm:py-8">
-      {/* Top Retro-Sci-Fi Tactical HUD */}
-      <div className="bg-slate-950 text-slate-100 border border-slate-800 rounded-xl px-4 sm:px-6 py-4 mb-6 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4">
+      {/* Top Tactical HUD (Light & Dark Theme Aware) */}
+      <div className="bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-800 rounded-xl px-4 sm:px-6 py-4 mb-6 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4 transition-colors">
         <div className="flex flex-wrap items-center gap-4">
           <div>
             <div className="flex items-center gap-2">
-              <Radio className="w-4 h-4 text-cyan-400" aria-hidden="true" />
-              <h1 className="font-display text-xl sm:text-2xl font-bold text-white tracking-tight">
-                Orbital Triangulation Defense
+              <Radio className="w-4 h-4 text-blue-600 dark:text-cyan-400" aria-hidden="true" />
+              <h1 className="font-display text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
+                Orbital Defense
               </h1>
             </div>
-            <p className="text-xs text-slate-400 mt-0.5">
-              Intersection Point · <span className="font-mono text-cyan-300">CA CCSS A-REI.C.6</span>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+              Systems of Equations ·{' '}
+              <span className="font-mono text-blue-700 dark:text-cyan-300">CA CCSS A-REI.C.6</span>
             </p>
           </div>
 
           <div
-            className="flex items-center gap-1 p-1 bg-slate-900 rounded-lg border border-slate-800"
+            className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800"
             role="group"
             aria-label="Tactical mode"
           >
@@ -515,8 +519,8 @@ export const IntersectionPoint: React.FC<IntersectionPointProps> = ({
                 onClick={() => handleModeSwitch(tier.id)}
                 className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 ${
                   mode === tier.id
-                    ? 'bg-cyan-500 text-slate-950 shadow-xs'
-                    : 'text-slate-300 hover:text-white hover:bg-slate-800'
+                    ? 'bg-white text-slate-900 shadow-xs dark:bg-cyan-400 dark:text-slate-950'
+                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white dark:hover:bg-slate-800'
                 }`}
               >
                 {tier.label}
@@ -529,58 +533,66 @@ export const IntersectionPoint: React.FC<IntersectionPointProps> = ({
         <div className="flex flex-wrap items-center gap-4 sm:gap-5 text-xs sm:text-sm tabular-nums">
           {/* 3 Shield Hearts */}
           <div className="flex items-center gap-1.5" aria-label={`Shields: ${shields} of 3`}>
-            <span className="text-slate-400 font-medium mr-0.5">Shields</span>
+            <span className="text-slate-500 dark:text-slate-400 font-medium mr-0.5">Shields</span>
             {[1, 2, 3].map((idx) => (
               <Heart
                 key={idx}
                 className={`w-4 h-4 transition-transform ${
                   idx <= shields
                     ? 'text-rose-500 fill-rose-500'
-                    : 'text-slate-700 fill-slate-800'
+                    : 'text-slate-300 fill-slate-200 dark:text-slate-700 dark:fill-slate-800'
                 }`}
                 aria-hidden="true"
               />
             ))}
           </div>
 
-          <span aria-hidden="true" className="text-slate-700">
+          <span aria-hidden="true" className="text-slate-300 dark:text-slate-700">
             ·
           </span>
 
           <div className="flex items-center gap-1.5">
-            <span className="text-slate-400">Wave</span>
-            <span className="font-mono font-bold text-white">{wave}</span>
-            <span className="font-mono text-xs text-cyan-300">
+            <span className="text-slate-500 dark:text-slate-400">Wave</span>
+            <span className="font-mono font-bold text-slate-900 dark:text-white">{wave}</span>
+            <span className="font-mono text-xs text-blue-700 dark:text-cyan-300">
               ({targetInWave}/{TARGETS_PER_WAVE})
             </span>
           </div>
 
-          <span aria-hidden="true" className="text-slate-700">
+          <span aria-hidden="true" className="text-slate-300 dark:text-slate-700">
             ·
           </span>
 
           <div className="flex items-center gap-1.5">
             <Flame
-              className={`w-4 h-4 ${combo > 1 ? 'text-amber-400' : 'text-slate-500'}`}
+              className={`w-4 h-4 ${
+                combo > 1
+                  ? 'text-amber-500 dark:text-amber-400'
+                  : 'text-slate-400 dark:text-slate-500'
+              }`}
               aria-hidden="true"
             />
-            <span className="text-slate-400">Combo</span>
-            <span className="font-mono font-bold text-amber-300">x{combo}</span>
+            <span className="text-slate-500 dark:text-slate-400">Combo</span>
+            <span className="font-mono font-bold text-amber-600 dark:text-amber-300">x{combo}</span>
           </div>
 
-          <span aria-hidden="true" className="text-slate-700">
+          <span aria-hidden="true" className="text-slate-300 dark:text-slate-700">
             ·
           </span>
 
           <div className="flex items-center gap-1.5">
-            <span className="text-slate-400">Score</span>
-            <span className="font-mono font-bold text-emerald-400">{score}</span>
+            <span className="text-slate-500 dark:text-slate-400">Score</span>
+            <span className="font-mono font-bold text-emerald-700 dark:text-emerald-400">
+              {score}
+            </span>
           </div>
 
-          <div className="flex items-center gap-1.5 text-slate-400">
-            <Trophy className="w-3.5 h-3.5 text-amber-400" aria-hidden="true" />
+          <div className="flex items-center gap-1.5 text-slate-500 dark:text-slate-400">
+            <Trophy className="w-3.5 h-3.5 text-amber-500 dark:text-amber-400" aria-hidden="true" />
             <span>Best</span>
-            <span className="font-mono font-semibold text-white">{highScore}</span>
+            <span className="font-mono font-semibold text-slate-900 dark:text-white">
+              {highScore}
+            </span>
           </div>
 
           <div className="flex items-center gap-2 ml-auto sm:ml-0">
@@ -588,14 +600,14 @@ export const IntersectionPoint: React.FC<IntersectionPointProps> = ({
               type="button"
               onClick={() => setSoundEnabled((v) => !v)}
               aria-label={soundEnabled ? 'Mute arcade sound effects' : 'Enable arcade sound effects'}
-              className="p-2 text-slate-300 bg-slate-900 border border-slate-700 rounded-lg hover:bg-slate-800 transition-colors"
+              className="p-2 text-slate-600 bg-slate-100 border border-slate-200 rounded-lg hover:bg-slate-200 dark:text-slate-300 dark:bg-slate-900 dark:border-slate-700 dark:hover:bg-slate-800 transition-colors"
             >
               {soundEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
             </button>
             <button
               type="button"
               onClick={() => restartMission(mode)}
-              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-slate-200 bg-slate-900 border border-slate-700 rounded-lg hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-slate-800 bg-slate-100 border border-slate-200 rounded-lg hover:bg-slate-200 dark:text-slate-200 dark:bg-slate-900 dark:border-slate-700 dark:hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0"
             >
               <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Reset Mission</span>
@@ -606,24 +618,24 @@ export const IntersectionPoint: React.FC<IntersectionPointProps> = ({
 
       {/* Main Arena Split */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Left Stage: Dark Tactical Radar SVG (-10 to 10) */}
+        {/* Left Stage: Tactical Radar Card */}
         <section className="lg:col-span-7">
           <div
-            className={`relative bg-slate-950 rounded-xl p-4 sm:p-5 border-2 transition-colors ${
+            className={`relative bg-white dark:bg-slate-950 rounded-xl p-4 sm:p-5 border-2 transition-colors ${
               shieldFlash
                 ? 'border-rose-500 shadow-[0_0_28px_rgba(244,63,94,0.45)]'
-                : 'border-slate-800'
+                : 'border-slate-200 dark:border-slate-800'
             }`}
           >
             {/* Radar Header Strip */}
             <div className="flex flex-wrap items-center justify-between gap-3 mb-3 text-xs">
-              <div className="flex flex-wrap items-center gap-4 text-slate-300">
+              <div className="flex flex-wrap items-center gap-4 text-slate-600 dark:text-slate-300">
                 <span className="inline-flex items-center gap-1.5 font-medium">
-                  <span className="w-3 h-0.5 bg-cyan-400 inline-block" aria-hidden="true" />
+                  <span className="w-3 h-0.5 bg-cyan-500 dark:bg-cyan-400 inline-block" aria-hidden="true" />
                   Cannon 1
                 </span>
                 <span className="inline-flex items-center gap-1.5 font-medium">
-                  <span className="w-3 h-0.5 bg-amber-400 inline-block" aria-hidden="true" />
+                  <span className="w-3 h-0.5 bg-amber-500 dark:bg-amber-400 inline-block" aria-hidden="true" />
                   Cannon 2
                 </span>
                 <span className="inline-flex items-center gap-1.5 font-medium">
@@ -635,28 +647,38 @@ export const IntersectionPoint: React.FC<IntersectionPointProps> = ({
               {mode === 'commander' ? (
                 <div className="inline-flex items-center gap-1.5 font-mono text-xs tabular-nums">
                   <Clock
-                    className={`w-3.5 h-3.5 ${bonusSeconds > 10 ? 'text-cyan-400' : 'text-amber-400'}`}
+                    className={`w-3.5 h-3.5 ${
+                      bonusSeconds > 10
+                        ? 'text-blue-600 dark:text-cyan-400'
+                        : 'text-amber-600 dark:text-amber-400'
+                    }`}
                     aria-hidden="true"
                   />
-                  <span className="text-slate-400">Time Bonus:</span>
-                  <span className={bonusSeconds > 10 ? 'text-cyan-300 font-bold' : 'text-amber-300 font-bold'}>
+                  <span className="text-slate-500 dark:text-slate-400">Time Bonus:</span>
+                  <span
+                    className={
+                      bonusSeconds > 10
+                        ? 'text-blue-700 dark:text-cyan-300 font-bold'
+                        : 'text-amber-600 dark:text-amber-300 font-bold'
+                    }
+                  >
                     +{bonusSeconds * 3}
                   </span>
                 </div>
               ) : (
-                <span className="font-mono text-slate-400 tabular-nums">
+                <span className="font-mono text-slate-500 dark:text-slate-400 tabular-nums">
                   Streak: {streak} · Best: {bestStreak} · Cleared: {totalSolved}
                 </span>
               )}
             </div>
 
-            {/* Tactical Radar SVG */}
-            <div className="relative w-full max-w-[560px] mx-auto rounded-lg overflow-hidden border border-slate-800 bg-[#070D1A]">
+            {/* Tactical Radar Screen */}
+            <div className="relative w-full max-w-[560px] mx-auto rounded-lg overflow-hidden border border-slate-300 dark:border-slate-800 bg-[#070D1A]">
               <svg
                 viewBox={`0 0 ${SVG_SIZE} ${SVG_SIZE}`}
                 className="w-full h-auto block select-none"
                 role="img"
-                aria-label="Orbital Triangulation tactical radar coordinate grid from -10 to 10"
+                aria-label="Orbital Defense tactical radar coordinate grid from -10 to 10"
               >
                 <defs>
                   <clipPath id="orbital-radar-clip">
@@ -803,9 +825,7 @@ export const IntersectionPoint: React.FC<IntersectionPointProps> = ({
 
                 {/* Laser Emitter Cannons Mounted on Grid Edges */}
                 {beam1Pts && (
-                  <g
-                    transform={`translate(${toSvgX(beam1Pts[0].x)}, ${toSvgY(beam1Pts[0].y)})`}
-                  >
+                  <g transform={`translate(${toSvgX(beam1Pts[0].x)}, ${toSvgY(beam1Pts[0].y)})`}>
                     <circle r={8} fill="#083344" stroke="#22D3EE" strokeWidth={2} />
                     <circle r={3.5} fill="#67E8F9" />
                     <text
@@ -821,9 +841,7 @@ export const IntersectionPoint: React.FC<IntersectionPointProps> = ({
                 )}
 
                 {beam2Pts && (
-                  <g
-                    transform={`translate(${toSvgX(beam2Pts[0].x)}, ${toSvgY(beam2Pts[0].y)})`}
-                  >
+                  <g transform={`translate(${toSvgX(beam2Pts[0].x)}, ${toSvgY(beam2Pts[0].y)})`}>
                     <rect
                       x={-7}
                       y={-7}
@@ -987,10 +1005,12 @@ export const IntersectionPoint: React.FC<IntersectionPointProps> = ({
         {/* Right Targeting Computer & AI Co-Pilot */}
         <aside className="lg:col-span-5 space-y-5">
           {/* Targeting Computer Panel */}
-          <div className="bg-slate-950 text-slate-100 border border-slate-800 rounded-xl p-5 sm:p-6">
-            <div className="flex items-center justify-between gap-3 pb-3 border-b border-slate-800 mb-4">
-              <h2 className="font-display text-lg font-bold text-white">Targeting Computer</h2>
-              <span className="font-mono text-xs text-cyan-300">
+          <div className="bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-800 rounded-xl p-5 sm:p-6 transition-colors">
+            <div className="flex items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800 mb-4">
+              <h2 className="font-display text-lg font-bold text-slate-900 dark:text-white">
+                Targeting Computer
+              </h2>
+              <span className="font-mono text-xs text-blue-700 dark:text-cyan-300">
                 {mode === 'cadet'
                   ? 'VISUAL TRIANGULATION'
                   : mode === 'tactical'
@@ -999,20 +1019,20 @@ export const IntersectionPoint: React.FC<IntersectionPointProps> = ({
               </span>
             </div>
 
-            {/* Active Equations Readout */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5 font-mono text-sm sm:text-base font-bold tabular-nums">
-              <div className="bg-slate-900 border border-cyan-500/40 rounded-lg px-3.5 py-2.5 flex items-center justify-between gap-2">
-                <span className="font-sans text-[11px] font-semibold text-cyan-300">
-                  {mode === 'cadet' ? 'Beam 1 (Locked)' : 'Cannon 1'}
+            {/* Active Equations Readout (full-width rows to prevent wrapping) */}
+            <div className="grid grid-cols-1 gap-2.5 mb-5 font-mono text-sm sm:text-base font-bold tabular-nums">
+              <div className="bg-slate-900 dark:bg-slate-900 border border-cyan-500/40 rounded-lg px-4 py-2.5 flex items-center justify-between gap-3">
+                <span className="font-sans text-xs font-semibold text-cyan-300 whitespace-nowrap shrink-0">
+                  {mode === 'cadet' ? 'Cannon 1 (Locked)' : 'Cannon 1'}
                 </span>
-                <span className="text-white">{problem.eq1Display}</span>
+                <span className="text-white whitespace-nowrap">{problem.eq1Display}</span>
               </div>
 
-              <div className="bg-slate-900 border border-amber-500/40 rounded-lg px-3.5 py-2.5 flex items-center justify-between gap-2">
-                <span className="font-sans text-[11px] font-semibold text-amber-300">
+              <div className="bg-slate-900 dark:bg-slate-900 border border-amber-500/40 rounded-lg px-4 py-2.5 flex items-center justify-between gap-3">
+                <span className="font-sans text-xs font-semibold text-amber-300 whitespace-nowrap shrink-0">
                   {mode === 'cadet' ? 'Cannon 2 (Aim)' : 'Cannon 2'}
                 </span>
-                <span className="text-white">
+                <span className="text-white whitespace-nowrap">
                   {mode === 'cadet'
                     ? `y = ${cannon2M === 1 ? '' : cannon2M === -1 ? '-' : cannon2M}x ${cannon2B === 0 ? '' : cannon2B > 0 ? `+ ${cannon2B}` : `- ${Math.abs(cannon2B)}`}`
                     : problem.eq2Display}
@@ -1023,16 +1043,17 @@ export const IntersectionPoint: React.FC<IntersectionPointProps> = ({
             {/* Mode-Specific Controls */}
             {mode === 'cadet' ? (
               <div className="space-y-4">
-                <p className="text-xs text-slate-300 leading-relaxed">
-                  Cannon 1&apos;s cyan beam is locked. Adjust Cannon 2&apos;s slope (<span className="font-mono">m₂</span>)
-                  and y-intercept (<span className="font-mono">b₂</span>) so both beams cross
-                  directly on the pulsing drone.
+                <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                  Cannon 1&apos;s cyan beam is locked. Adjust Cannon 2&apos;s slope (
+                  <span className="font-mono">m₂</span>) and y-intercept (
+                  <span className="font-mono">b₂</span>) so both beams cross directly on the pulsing
+                  drone.
                 </p>
 
                 <div className="grid grid-cols-2 gap-3">
                   {/* Slope m2 Stepper */}
-                  <div className="bg-slate-900 border border-slate-800 rounded-lg p-3">
-                    <span className="block text-[11px] font-medium text-slate-400 mb-2">
+                  <div className="bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-3">
+                    <span className="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-2">
                       Cannon 2 Slope (m₂)
                     </span>
                     <div className="flex items-center justify-between gap-2">
@@ -1044,11 +1065,11 @@ export const IntersectionPoint: React.FC<IntersectionPointProps> = ({
                           playStepSound(soundEnabled);
                         }}
                         aria-label="Decrease Cannon 2 slope"
-                        className="p-2 rounded bg-slate-800 border border-slate-700 text-white hover:bg-slate-700 disabled:opacity-40"
+                        className="p-2 rounded bg-white border border-slate-200 text-slate-900 hover:bg-slate-100 dark:bg-slate-800 dark:border-slate-700 dark:text-white dark:hover:bg-slate-700 disabled:opacity-40"
                       >
                         <Minus className="w-4 h-4" />
                       </button>
-                      <span className="font-mono text-lg font-bold text-amber-300 tabular-nums">
+                      <span className="font-mono text-lg font-bold text-amber-600 dark:text-amber-300 tabular-nums">
                         {cannon2M}
                       </span>
                       <button
@@ -1059,7 +1080,7 @@ export const IntersectionPoint: React.FC<IntersectionPointProps> = ({
                           playStepSound(soundEnabled);
                         }}
                         aria-label="Increase Cannon 2 slope"
-                        className="p-2 rounded bg-slate-800 border border-slate-700 text-white hover:bg-slate-700 disabled:opacity-40"
+                        className="p-2 rounded bg-white border border-slate-200 text-slate-900 hover:bg-slate-100 dark:bg-slate-800 dark:border-slate-700 dark:text-white dark:hover:bg-slate-700 disabled:opacity-40"
                       >
                         <Plus className="w-4 h-4" />
                       </button>
@@ -1067,8 +1088,8 @@ export const IntersectionPoint: React.FC<IntersectionPointProps> = ({
                   </div>
 
                   {/* Y-Intercept b2 Stepper */}
-                  <div className="bg-slate-900 border border-slate-800 rounded-lg p-3">
-                    <span className="block text-[11px] font-medium text-slate-400 mb-2">
+                  <div className="bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-3">
+                    <span className="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-2">
                       Y-Intercept (b₂)
                     </span>
                     <div className="flex items-center justify-between gap-2">
@@ -1080,11 +1101,11 @@ export const IntersectionPoint: React.FC<IntersectionPointProps> = ({
                           playStepSound(soundEnabled);
                         }}
                         aria-label="Decrease Cannon 2 y-intercept"
-                        className="p-2 rounded bg-slate-800 border border-slate-700 text-white hover:bg-slate-700 disabled:opacity-40"
+                        className="p-2 rounded bg-white border border-slate-200 text-slate-900 hover:bg-slate-100 dark:bg-slate-800 dark:border-slate-700 dark:text-white dark:hover:bg-slate-700 disabled:opacity-40"
                       >
                         <Minus className="w-4 h-4" />
                       </button>
-                      <span className="font-mono text-lg font-bold text-amber-300 tabular-nums">
+                      <span className="font-mono text-lg font-bold text-amber-600 dark:text-amber-300 tabular-nums">
                         {cannon2B}
                       </span>
                       <button
@@ -1095,7 +1116,7 @@ export const IntersectionPoint: React.FC<IntersectionPointProps> = ({
                           playStepSound(soundEnabled);
                         }}
                         aria-label="Increase Cannon 2 y-intercept"
-                        className="p-2 rounded bg-slate-800 border border-slate-700 text-white hover:bg-slate-700 disabled:opacity-40"
+                        className="p-2 rounded bg-white border border-slate-200 text-slate-900 hover:bg-slate-100 dark:bg-slate-800 dark:border-slate-700 dark:text-white dark:hover:bg-slate-700 disabled:opacity-40"
                       >
                         <Plus className="w-4 h-4" />
                       </button>
@@ -1108,7 +1129,7 @@ export const IntersectionPoint: React.FC<IntersectionPointProps> = ({
                     type="button"
                     disabled={isGameOver}
                     onClick={handleCadetFire}
-                    className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-bold tracking-wide text-slate-950 bg-cyan-400 rounded-lg hover:bg-cyan-300 transition-colors disabled:opacity-40"
+                    className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-bold tracking-wide text-white bg-blue-600 hover:bg-blue-700 dark:text-slate-950 dark:bg-cyan-400 dark:hover:bg-cyan-300 rounded-lg transition-colors disabled:opacity-40"
                   >
                     <Crosshair className="w-4 h-4" aria-hidden="true" />
                     <span>FIRE CROSSFIRE</span>
@@ -1117,7 +1138,7 @@ export const IntersectionPoint: React.FC<IntersectionPointProps> = ({
                   <button
                     type="button"
                     onClick={() => loadNextTarget(mode, true)}
-                    className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-bold text-slate-950 bg-emerald-400 rounded-lg hover:bg-emerald-300 transition-colors"
+                    className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-bold text-white bg-emerald-700 hover:bg-emerald-800 dark:text-slate-950 dark:bg-emerald-400 dark:hover:bg-emerald-300 rounded-lg transition-colors"
                   >
                     <span>
                       {waveClearedBanner ? `LAUNCH WAVE ${wave + 1}` : 'NEXT TARGET'}
@@ -1130,20 +1151,20 @@ export const IntersectionPoint: React.FC<IntersectionPointProps> = ({
               /* Tactical & Commander Modes */
               <div className="space-y-5">
                 {/* Interactive Step-Helper */}
-                <div className="bg-slate-900 border border-slate-800 rounded-lg p-4">
+                <div className="bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-4">
                   <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-                    <span className="text-xs font-semibold text-slate-200">
+                    <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">
                       Algebraic Step-Helper
                     </span>
                     {mode === 'tactical' && (
-                      <div className="flex items-center gap-1 p-0.5 bg-slate-950 rounded-md border border-slate-800">
+                      <div className="flex items-center gap-1 p-0.5 bg-white dark:bg-slate-950 rounded-md border border-slate-200 dark:border-slate-800">
                         <button
                           type="button"
                           onClick={() => setAlgebraMethod('substitution')}
                           className={`px-2.5 py-1 text-[11px] font-semibold rounded ${
                             algebraMethod === 'substitution'
-                              ? 'bg-cyan-500 text-slate-950'
-                              : 'text-slate-400 hover:text-white'
+                              ? 'bg-slate-900 text-white dark:bg-cyan-400 dark:text-slate-950'
+                              : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
                           }`}
                         >
                           Substitution
@@ -1153,8 +1174,8 @@ export const IntersectionPoint: React.FC<IntersectionPointProps> = ({
                           onClick={() => setAlgebraMethod('elimination')}
                           className={`px-2.5 py-1 text-[11px] font-semibold rounded ${
                             algebraMethod === 'elimination'
-                              ? 'bg-cyan-500 text-slate-950'
-                              : 'text-slate-400 hover:text-white'
+                              ? 'bg-slate-900 text-white dark:bg-cyan-400 dark:text-slate-950'
+                              : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
                           }`}
                         >
                           Elimination
@@ -1173,7 +1194,7 @@ export const IntersectionPoint: React.FC<IntersectionPointProps> = ({
                             setSubStepLevel(1);
                             playStepSound(soundEnabled);
                           }}
-                          className="px-3 py-1.5 text-xs font-semibold rounded bg-slate-800 border border-cyan-500/40 text-cyan-300 hover:bg-slate-700 disabled:opacity-45"
+                          className="px-3 py-1.5 text-xs font-semibold rounded bg-white border border-blue-200 text-blue-700 hover:bg-blue-50 dark:bg-slate-800 dark:border-cyan-500/40 dark:text-cyan-300 dark:hover:bg-slate-700 disabled:opacity-45"
                         >
                           1. Substitute y into Eq. 2
                         </button>
@@ -1184,18 +1205,18 @@ export const IntersectionPoint: React.FC<IntersectionPointProps> = ({
                             setSubStepLevel(2);
                             playStepSound(soundEnabled);
                           }}
-                          className="px-3 py-1.5 text-xs font-semibold rounded bg-slate-800 border border-cyan-500/40 text-cyan-300 hover:bg-slate-700 disabled:opacity-45"
+                          className="px-3 py-1.5 text-xs font-semibold rounded bg-white border border-blue-200 text-blue-700 hover:bg-blue-50 dark:bg-slate-800 dark:border-cyan-500/40 dark:text-cyan-300 dark:hover:bg-slate-700 disabled:opacity-45"
                         >
                           2. Combine Like Terms
                         </button>
                       </div>
                       {subStepLevel >= 1 && (
-                        <div className="font-mono text-xs bg-slate-950 border border-slate-800 rounded px-3 py-2 text-slate-200 tabular-nums">
+                        <div className="font-mono text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded px-3 py-2 text-slate-900 dark:text-slate-200 tabular-nums">
                           {substitutionSteps.substitutedEq}
                         </div>
                       )}
                       {subStepLevel >= 2 && (
-                        <div className="font-mono text-xs bg-slate-950 border border-emerald-500/40 rounded px-3 py-2 text-emerald-300 tabular-nums">
+                        <div className="font-mono text-xs bg-emerald-50 dark:bg-slate-950 border border-emerald-200 dark:border-emerald-500/40 rounded px-3 py-2 text-emerald-900 dark:text-emerald-300 tabular-nums">
                           {substitutionSteps.simplifiedEq}
                         </div>
                       )}
@@ -1203,22 +1224,34 @@ export const IntersectionPoint: React.FC<IntersectionPointProps> = ({
                   ) : (
                     /* Elimination Step-Helper */
                     <div className="space-y-3">
-                      <div className="grid grid-cols-2 gap-2 font-mono text-xs text-slate-300 tabular-nums">
-                        <div className="bg-slate-950 border border-slate-800 rounded px-2.5 py-1.5">
-                          Eq. 1: {problem.eq1.displayStandard}
+                      <div className="grid grid-cols-1 gap-1.5 font-mono text-xs tabular-nums">
+                        <div className="bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded px-3 py-1.5 flex items-center justify-between gap-2">
+                          <span className="font-sans text-[11px] font-semibold text-blue-700 dark:text-cyan-300 whitespace-nowrap">
+                            Cannon 1 (Std)
+                          </span>
+                          <span className="text-slate-900 dark:text-white whitespace-nowrap">
+                            {problem.eq1.displayStandard}
+                          </span>
                         </div>
-                        <div className="bg-slate-950 border border-slate-800 rounded px-2.5 py-1.5">
-                          Eq. 2: {problem.eq2.displayStandard}
+                        <div className="bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded px-3 py-1.5 flex items-center justify-between gap-2">
+                          <span className="font-sans text-[11px] font-semibold text-amber-700 dark:text-amber-300 whitespace-nowrap">
+                            Cannon 2 (Std)
+                          </span>
+                          <span className="text-slate-900 dark:text-white whitespace-nowrap">
+                            {problem.eq2.displayStandard}
+                          </span>
                         </div>
                       </div>
 
                       <div className="flex flex-wrap items-center gap-2">
-                        <div className="flex items-center gap-1 p-0.5 bg-slate-950 rounded border border-slate-800">
+                        <div className="flex items-center gap-1 p-0.5 bg-white dark:bg-slate-950 rounded border border-slate-200 dark:border-slate-800">
                           <button
                             type="button"
                             onClick={() => setElimTargetEq(1)}
                             className={`px-2 py-1 text-[11px] font-semibold rounded ${
-                              elimTargetEq === 1 ? 'bg-slate-700 text-white' : 'text-slate-400'
+                              elimTargetEq === 1
+                                ? 'bg-slate-900 text-white dark:bg-slate-700'
+                                : 'text-slate-600 dark:text-slate-400'
                             }`}
                           >
                             Eq. 1
@@ -1227,26 +1260,31 @@ export const IntersectionPoint: React.FC<IntersectionPointProps> = ({
                             type="button"
                             onClick={() => setElimTargetEq(2)}
                             className={`px-2 py-1 text-[11px] font-semibold rounded ${
-                              elimTargetEq === 2 ? 'bg-slate-700 text-white' : 'text-slate-400'
+                              elimTargetEq === 2
+                                ? 'bg-slate-900 text-white dark:bg-slate-700'
+                                : 'text-slate-600 dark:text-slate-400'
                             }`}
                           >
                             Eq. 2
                           </button>
                         </div>
 
-                        <div className="flex items-center gap-1 bg-slate-950 border border-slate-800 rounded px-1.5 py-0.5">
+                        <div className="flex items-center gap-1.5 bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded px-2 py-0.5">
+                          <span className="font-sans text-[11px] font-medium text-slate-500 dark:text-slate-400 whitespace-nowrap">
+                            Multiply by
+                          </span>
                           <button
                             type="button"
                             onClick={() =>
                               setElimMultiplier((m) => (m - 1 === 0 ? -1 : Math.max(-6, m - 1)))
                             }
                             aria-label="Decrease multiplier"
-                            className="p-1 text-slate-300 hover:text-white"
+                            className="p-1 text-slate-700 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white"
                           >
                             <Minus className="w-3 h-3" />
                           </button>
-                          <span className="font-mono text-xs font-bold text-amber-300 w-7 text-center tabular-nums">
-                            ×{elimMultiplier}
+                          <span className="font-mono text-xs font-bold text-amber-700 dark:text-amber-300 min-w-[1.75rem] text-center tabular-nums">
+                            {elimMultiplier}
                           </span>
                           <button
                             type="button"
@@ -1254,7 +1292,7 @@ export const IntersectionPoint: React.FC<IntersectionPointProps> = ({
                               setElimMultiplier((m) => (m + 1 === 0 ? 1 : Math.min(6, m + 1)))
                             }
                             aria-label="Increase multiplier"
-                            className="p-1 text-slate-300 hover:text-white"
+                            className="p-1 text-slate-700 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white"
                           >
                             <Plus className="w-3 h-3" />
                           </button>
@@ -1264,7 +1302,7 @@ export const IntersectionPoint: React.FC<IntersectionPointProps> = ({
                           type="button"
                           disabled={roundCleared || isGameOver}
                           onClick={handleRunElimination}
-                          className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-slate-950 bg-amber-400 rounded hover:bg-amber-300 disabled:opacity-45"
+                          className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-amber-950 bg-amber-300 rounded hover:bg-amber-200 dark:text-slate-950 dark:bg-amber-400 dark:hover:bg-amber-300 disabled:opacity-45"
                         >
                           <GitCompareArrows className="w-3.5 h-3.5" aria-hidden="true" />
                           <span>Scale &amp; Add</span>
@@ -1275,12 +1313,14 @@ export const IntersectionPoint: React.FC<IntersectionPointProps> = ({
                         <div
                           className={`rounded border px-3 py-2 text-xs ${
                             elimOutcome.validElimination
-                              ? 'bg-emerald-950/60 border-emerald-500/40 text-emerald-200'
-                              : 'bg-slate-950 border-slate-700 text-slate-300'
+                              ? 'bg-emerald-50 border-emerald-200 text-emerald-900 dark:bg-emerald-950/60 dark:border-emerald-500/40 dark:text-emerald-200'
+                              : 'bg-white border-slate-200 text-slate-700 dark:bg-slate-950 dark:border-slate-700 dark:text-slate-300'
                           }`}
                         >
-                          <p className="font-mono font-semibold mb-0.5 tabular-nums">
-                            {elimOutcome.scaledEqLabel} → Sum: {elimOutcome.sumEqLabel}
+                          <p className="font-mono font-semibold mb-1 tabular-nums flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                            <span className="whitespace-nowrap">{elimOutcome.scaledEqLabel}</span>
+                            <span aria-hidden="true">→</span>
+                            <span className="whitespace-nowrap">Sum: {elimOutcome.sumEqLabel}</span>
                           </p>
                           <p>{elimOutcome.feedback}</p>
                         </div>
@@ -1299,7 +1339,10 @@ export const IntersectionPoint: React.FC<IntersectionPointProps> = ({
                 >
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label htmlFor="orbital-x" className="block text-xs font-semibold text-slate-300 mb-1">
+                      <label
+                        htmlFor="orbital-x"
+                        className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1"
+                      >
                         Lock-On X
                       </label>
                       <input
@@ -1309,11 +1352,14 @@ export const IntersectionPoint: React.FC<IntersectionPointProps> = ({
                         value={inputX}
                         onChange={(e) => setInputX(e.target.value)}
                         placeholder="e.g. 2"
-                        className="w-full px-3.5 py-2.5 text-sm font-mono bg-slate-900 border border-slate-700 rounded-lg text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-400 disabled:opacity-50"
+                        className="w-full px-3.5 py-2.5 text-sm font-mono bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-600 dark:focus:ring-cyan-400 disabled:opacity-50"
                       />
                     </div>
                     <div>
-                      <label htmlFor="orbital-y" className="block text-xs font-semibold text-slate-300 mb-1">
+                      <label
+                        htmlFor="orbital-y"
+                        className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1"
+                      >
                         Lock-On Y
                       </label>
                       <input
@@ -1323,7 +1369,7 @@ export const IntersectionPoint: React.FC<IntersectionPointProps> = ({
                         value={inputY}
                         onChange={(e) => setInputY(e.target.value)}
                         placeholder="e.g. -3"
-                        className="w-full px-3.5 py-2.5 text-sm font-mono bg-slate-900 border border-slate-700 rounded-lg text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-400 disabled:opacity-50"
+                        className="w-full px-3.5 py-2.5 text-sm font-mono bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-600 dark:focus:ring-cyan-400 disabled:opacity-50"
                       />
                     </div>
                   </div>
@@ -1332,7 +1378,7 @@ export const IntersectionPoint: React.FC<IntersectionPointProps> = ({
                     <button
                       type="submit"
                       disabled={isGameOver}
-                      className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-bold tracking-wide text-slate-950 bg-cyan-400 rounded-lg hover:bg-cyan-300 transition-colors disabled:opacity-40"
+                      className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-bold tracking-wide text-white bg-blue-600 hover:bg-blue-700 dark:text-slate-950 dark:bg-cyan-400 dark:hover:bg-cyan-300 rounded-lg transition-colors disabled:opacity-40"
                     >
                       <Crosshair className="w-4 h-4" aria-hidden="true" />
                       <span>FIRE CROSSFIRE</span>
@@ -1342,12 +1388,12 @@ export const IntersectionPoint: React.FC<IntersectionPointProps> = ({
 
                 {/* Commander Special Anomaly Actions */}
                 {mode === 'commander' && !roundCleared && (
-                  <div className="pt-3 border-t border-slate-800 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div className="pt-3 border-t border-slate-200 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     <button
                       type="button"
                       disabled={isGameOver}
                       onClick={() => handleAlgebraicFire('none')}
-                      className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 text-xs font-bold text-amber-200 bg-amber-950/60 border border-amber-500/40 rounded-lg hover:bg-amber-900/60 transition-colors disabled:opacity-40"
+                      className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 text-xs font-bold text-amber-900 bg-amber-50 border border-amber-300 hover:bg-amber-100 dark:text-amber-200 dark:bg-amber-950/60 dark:border-amber-500/40 dark:hover:bg-amber-900/60 rounded-lg transition-colors disabled:opacity-40"
                     >
                       <AlertTriangle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                       <span>JAM PARALLEL (No Solution)</span>
@@ -1356,7 +1402,7 @@ export const IntersectionPoint: React.FC<IntersectionPointProps> = ({
                       type="button"
                       disabled={isGameOver}
                       onClick={() => handleAlgebraicFire('infinite')}
-                      className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 text-xs font-bold text-cyan-200 bg-cyan-950/60 border border-cyan-500/40 rounded-lg hover:bg-cyan-900/60 transition-colors disabled:opacity-40"
+                      className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 text-xs font-bold text-blue-900 bg-blue-50 border border-blue-300 hover:bg-blue-100 dark:text-cyan-200 dark:bg-cyan-950/60 dark:border-cyan-500/40 dark:hover:bg-cyan-900/60 rounded-lg transition-colors disabled:opacity-40"
                     >
                       <Zap className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                       <span>SYNC OVERLAP (Infinite)</span>
@@ -1368,7 +1414,7 @@ export const IntersectionPoint: React.FC<IntersectionPointProps> = ({
                   <button
                     type="button"
                     onClick={() => loadNextTarget(mode, true)}
-                    className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-bold text-slate-950 bg-emerald-400 rounded-lg hover:bg-emerald-300 transition-colors"
+                    className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-bold text-white bg-emerald-700 hover:bg-emerald-800 dark:text-slate-950 dark:bg-emerald-400 dark:hover:bg-emerald-300 rounded-lg transition-colors"
                   >
                     <span>
                       {waveClearedBanner ? `LAUNCH WAVE ${wave + 1}` : 'NEXT TARGET'}
@@ -1386,23 +1432,25 @@ export const IntersectionPoint: React.FC<IntersectionPointProps> = ({
                 aria-live="polite"
                 className={`mt-4 rounded-lg border p-3.5 text-xs sm:text-sm ${
                   combatLog.status === 'hit'
-                    ? 'bg-emerald-950/60 border-emerald-500/50 text-emerald-100'
+                    ? 'bg-emerald-50 border-emerald-200 text-emerald-950 dark:bg-emerald-950/60 dark:border-emerald-500/50 dark:text-emerald-100'
                     : combatLog.status === 'miss'
-                      ? 'bg-rose-950/60 border-rose-500/50 text-rose-100'
-                      : 'bg-slate-900 border-slate-700 text-slate-200'
+                      ? 'bg-red-50 border-red-200 text-red-950 dark:bg-rose-950/60 dark:border-rose-500/50 dark:text-rose-100'
+                      : 'bg-slate-50 border-slate-200 text-slate-900 dark:bg-slate-900 dark:border-slate-700 dark:text-slate-200'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2 font-bold mb-1">
                   <span>{combatLog.title}</span>
                   {combatLog.status === 'hit' && lastPointsAwarded > 0 && (
-                    <span className="font-mono text-emerald-300 tabular-nums">
+                    <span className="font-mono text-emerald-700 dark:text-emerald-300 tabular-nums">
                       +{lastPointsAwarded} PTS
                     </span>
                   )}
                 </div>
-                <p className="text-slate-300 leading-relaxed">{combatLog.message}</p>
+                <p className="text-slate-700 dark:text-slate-300 leading-relaxed">
+                  {combatLog.message}
+                </p>
                 {waveClearedBanner && (
-                  <p className="mt-2 font-semibold text-amber-300">
+                  <p className="mt-2 font-semibold text-amber-700 dark:text-amber-300">
                     WAVE {wave} CLEARED! +1 Shield integrity restored.
                   </p>
                 )}
@@ -1411,18 +1459,21 @@ export const IntersectionPoint: React.FC<IntersectionPointProps> = ({
           </div>
 
           {/* Ship's Tactical AI Co-Pilot (Gemini Hint) */}
-          <div className="bg-slate-950 text-slate-100 border border-slate-800 rounded-xl p-5 sm:p-6">
+          <div className="bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-800 rounded-xl p-5 sm:p-6 transition-colors">
             <div className="flex items-center justify-between gap-4 mb-2.5">
               <div className="flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-amber-400" aria-hidden="true" />
-                <h3 className="font-display text-base font-bold text-white">
+                <Sparkles
+                  className="w-4 h-4 text-amber-600 dark:text-amber-400"
+                  aria-hidden="true"
+                />
+                <h3 className="font-display text-base font-bold text-slate-900 dark:text-white">
                   Tactical AI Co-Pilot
                 </h3>
               </div>
-              <span className="text-xs text-slate-400">Preserves combo</span>
+              <span className="text-xs text-slate-500 dark:text-slate-400">Preserves combo</span>
             </div>
 
-            <p className="text-xs text-slate-400 leading-relaxed mb-4">
+            <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed mb-4">
               Request a single algebraic clue from the ship&apos;s Gemini co-pilot without revealing
               target coordinates.
             </p>
@@ -1431,7 +1482,7 @@ export const IntersectionPoint: React.FC<IntersectionPointProps> = ({
               type="button"
               disabled={roundCleared || isGameOver || hintLoading}
               onClick={handleRequestHint}
-              className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-amber-950 bg-amber-300 rounded-lg hover:bg-amber-200 transition-colors whitespace-nowrap disabled:opacity-45 disabled:cursor-not-allowed"
+              className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-amber-950 bg-amber-100 border border-amber-300 hover:bg-amber-200 dark:bg-amber-300 dark:border-amber-300 dark:hover:bg-amber-200 rounded-lg transition-colors whitespace-nowrap disabled:opacity-45 disabled:cursor-not-allowed"
             >
               {hintLoading ? (
                 <>
@@ -1447,14 +1498,16 @@ export const IntersectionPoint: React.FC<IntersectionPointProps> = ({
             </button>
 
             {hintText && (
-              <div className="mt-4 bg-slate-900 border border-amber-400/40 rounded-lg p-3.5 text-sm text-amber-100 leading-relaxed">
-                <p className="text-xs font-semibold text-amber-300 mb-1">Co-Pilot Transmission</p>
+              <div className="mt-4 bg-amber-50 dark:bg-slate-900 border border-amber-200 dark:border-amber-400/40 rounded-lg p-3.5 text-sm text-slate-800 dark:text-amber-100 leading-relaxed">
+                <p className="text-xs font-semibold text-amber-900 dark:text-amber-300 mb-1">
+                  Co-Pilot Transmission
+                </p>
                 <p>{hintText}</p>
               </div>
             )}
 
             {hintError && (
-              <div className="mt-4 bg-rose-950/60 border border-rose-500/40 rounded-lg p-3.5 text-xs text-rose-200 leading-relaxed">
+              <div className="mt-4 bg-red-50 dark:bg-rose-950/60 border border-red-200 dark:border-rose-500/40 rounded-lg p-3.5 text-xs text-red-900 dark:text-rose-200 leading-relaxed">
                 {hintError}
               </div>
             )}

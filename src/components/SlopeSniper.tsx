@@ -33,6 +33,7 @@ interface SlopeSniperProps {
   streak: number;
   bestStreak: number;
   totalSolved: number;
+  isDark: boolean;
   onProblemSolved: (hadMiss: boolean) => void;
   onShotMissed: () => void;
 }
@@ -63,6 +64,7 @@ export const SlopeSniper: React.FC<SlopeSniperProps> = ({
   streak,
   bestStreak,
   totalSolved,
+  isDark,
   onProblemSolved,
   onShotMissed,
 }) => {
@@ -257,20 +259,22 @@ export const SlopeSniper: React.FC<SlopeSniperProps> = ({
   return (
     <main className="max-w-[1200px] mx-auto px-4 sm:px-6 py-8">
       {/* Top Game Toolbar / Unobtrusive HUD */}
-      <div className="bg-white border border-slate-200 rounded-xl px-4 sm:px-6 py-4 mb-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <div className="bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-4 sm:px-6 py-4 mb-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 transition-colors">
         <div className="flex flex-wrap items-center gap-4">
           <div>
-            <h1 className="font-display text-xl sm:text-2xl font-bold text-slate-900">
+            <h1 className="font-display text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
               Slope Sniper
             </h1>
-            <p className="text-xs text-slate-500">
-              <span className="font-mono">{problem.standardCodes.join(' · ')}</span> · Linear
-              Functions
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              <span className="font-mono text-slate-700 dark:text-cyan-300">
+                {problem.standardCodes.join(' · ')}
+              </span>{' '}
+              · Linear Functions
             </p>
           </div>
 
           <div
-            className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg border border-slate-200"
+            className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800"
             role="group"
             aria-label="Difficulty level"
           >
@@ -287,8 +291,8 @@ export const SlopeSniper: React.FC<SlopeSniperProps> = ({
                 onClick={() => handleDifficultyChange(tier.id)}
                 className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 ${
                   difficulty === tier.id
-                    ? 'bg-white text-slate-900 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-white text-slate-900 shadow-xs dark:bg-cyan-400 dark:text-slate-950'
+                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
                 }`}
               >
                 {tier.label}
@@ -302,25 +306,31 @@ export const SlopeSniper: React.FC<SlopeSniperProps> = ({
           <div className="flex items-center gap-4 text-sm tabular-nums">
             <div className="flex items-center gap-1.5">
               <Flame
-                className={`w-4 h-4 ${streak > 0 ? 'text-amber-500' : 'text-slate-400'}`}
+                className={`w-4 h-4 ${
+                  streak > 0 ? 'text-amber-500 dark:text-amber-400' : 'text-slate-400 dark:text-slate-600'
+                }`}
                 aria-hidden="true"
               />
-              <span className="text-slate-500">Streak</span>
-              <span className="font-mono font-bold text-slate-900">{streak}</span>
+              <span className="text-slate-500 dark:text-slate-400">Streak</span>
+              <span className="font-mono font-bold text-slate-900 dark:text-white">{streak}</span>
             </div>
-            <span aria-hidden="true" className="text-slate-300">
+            <span aria-hidden="true" className="text-slate-300 dark:text-slate-700">
               ·
             </span>
             <div className="flex items-center gap-1.5">
-              <span className="text-slate-500">Best</span>
-              <span className="font-mono font-semibold text-slate-800">{bestStreak}</span>
+              <span className="text-slate-500 dark:text-slate-400">Best</span>
+              <span className="font-mono font-semibold text-slate-800 dark:text-slate-200">
+                {bestStreak}
+              </span>
             </div>
-            <span aria-hidden="true" className="text-slate-300">
+            <span aria-hidden="true" className="text-slate-300 dark:text-slate-700">
               ·
             </span>
             <div className="flex items-center gap-1.5">
-              <span className="text-slate-500">Solved</span>
-              <span className="font-mono font-semibold text-slate-800">{totalSolved}</span>
+              <span className="text-slate-500 dark:text-slate-400">Solved</span>
+              <span className="font-mono font-semibold text-slate-800 dark:text-slate-200">
+                {totalSolved}
+              </span>
             </div>
           </div>
 
@@ -329,14 +339,14 @@ export const SlopeSniper: React.FC<SlopeSniperProps> = ({
               type="button"
               onClick={() => setSoundEnabled((v) => !v)}
               aria-label={soundEnabled ? 'Mute sound effects' : 'Enable sound effects'}
-              className="p-2 text-slate-600 bg-slate-100 border border-slate-200 rounded-lg hover:bg-slate-200 transition-colors"
+              className="p-2 text-slate-600 bg-slate-100 border border-slate-200 rounded-lg hover:bg-slate-200 dark:text-slate-300 dark:bg-slate-900 dark:border-slate-700 dark:hover:bg-slate-800 transition-colors"
             >
               {soundEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
             </button>
             <button
               type="button"
               onClick={() => startNewRound(difficulty)}
-              className="px-3.5 py-2 text-xs font-semibold text-slate-800 bg-slate-100 border border-slate-200 rounded-lg hover:bg-slate-200 transition-colors whitespace-nowrap shrink-0"
+              className="px-3.5 py-2 text-xs font-semibold text-slate-800 bg-slate-100 border border-slate-200 rounded-lg hover:bg-slate-200 dark:text-slate-200 dark:bg-slate-900 dark:border-slate-700 dark:hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0"
             >
               New Target
             </button>
@@ -347,24 +357,27 @@ export const SlopeSniper: React.FC<SlopeSniperProps> = ({
       {/* Two-Zone Sandbox Layout */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left Stage: Interactive SVG Coordinate Plane (-10 to 10) */}
-        <section className="lg:col-span-7 bg-white border border-slate-200 rounded-xl p-4 sm:p-6">
+        <section className="lg:col-span-7 bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl p-4 sm:p-6 transition-colors">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
-            <div className="flex items-center gap-4 text-xs text-slate-600">
+            <div className="flex items-center gap-4 text-xs text-slate-600 dark:text-slate-300">
               <span className="inline-flex items-center gap-1.5 font-medium">
-                <span className="w-2.5 h-2.5 rounded-full bg-blue-600 inline-block" aria-hidden="true" />
+                <span
+                  className="w-2.5 h-2.5 rounded-full bg-blue-600 dark:bg-cyan-400 inline-block"
+                  aria-hidden="true"
+                />
                 Target Node
               </span>
               <span className="inline-flex items-center gap-1.5 font-medium">
-                <span className="w-2.5 h-2.5 rotate-45 bg-red-600 inline-block" aria-hidden="true" />
+                <span className="w-2.5 h-2.5 rotate-45 bg-red-600 dark:bg-rose-500 inline-block" aria-hidden="true" />
                 Hazard (Avoid)
               </span>
             </div>
-            <span className="font-mono text-xs text-slate-500 tabular-nums">
+            <span className="font-mono text-xs text-slate-500 dark:text-slate-400 tabular-nums">
               {hoverCoord ? `Cursor: (${hoverCoord.x}, ${hoverCoord.y})` : 'Grid: [-10, 10] × [-10, 10]'}
             </span>
           </div>
 
-          <div className="w-full max-w-[580px] mx-auto border border-slate-200 rounded-lg bg-white overflow-hidden">
+          <div className="w-full max-w-[580px] mx-auto border border-slate-200 dark:border-slate-800 rounded-lg bg-white dark:bg-[#070D1A] overflow-hidden">
             <svg
               viewBox={`0 0 ${SVG_SIZE} ${SVG_SIZE}`}
               className="w-full h-auto block select-none"
@@ -380,13 +393,30 @@ export const SlopeSniper: React.FC<SlopeSniperProps> = ({
               </defs>
 
               {/* Plot Background */}
-              <rect x={PAD} y={PAD} width={PLOT_SIZE} height={PLOT_SIZE} fill="#FFFFFF" />
+              <rect
+                x={PAD}
+                y={PAD}
+                width={PLOT_SIZE}
+                height={PLOT_SIZE}
+                fill={isDark ? '#070D1A' : '#FFFFFF'}
+              />
 
               {/* Gridlines (-10 to 10) */}
               {gridTicks.map((t) => {
                 const isMajor = t % 5 === 0 && t !== 0;
                 const isAxis = t === 0;
-                const strokeColor = isAxis ? '#334155' : isMajor ? '#CBD5E1' : '#EEF2F7';
+                const strokeColor = isDark
+                  ? isAxis
+                    ? '#38BDF8'
+                    : isMajor
+                      ? '#1E3A5F'
+                      : '#111F38'
+                  : isAxis
+                    ? '#334155'
+                    : isMajor
+                      ? '#CBD5E1'
+                      : '#EEF2F7';
+                const strokeOpacity = isDark && isAxis ? 0.65 : 1;
                 const strokeWidth = isAxis ? 1.75 : isMajor ? 1.1 : 1;
                 const sx = toSvgX(t);
                 const sy = toSvgY(t);
@@ -398,6 +428,7 @@ export const SlopeSniper: React.FC<SlopeSniperProps> = ({
                       x2={sx}
                       y2={PAD + PLOT_SIZE}
                       stroke={strokeColor}
+                      strokeOpacity={strokeOpacity}
                       strokeWidth={strokeWidth}
                     />
                     <line
@@ -406,6 +437,7 @@ export const SlopeSniper: React.FC<SlopeSniperProps> = ({
                       x2={PAD + PLOT_SIZE}
                       y2={sy}
                       stroke={strokeColor}
+                      strokeOpacity={strokeOpacity}
                       strokeWidth={strokeWidth}
                     />
                   </g>
@@ -414,21 +446,17 @@ export const SlopeSniper: React.FC<SlopeSniperProps> = ({
 
               {/* Axis Tick Labels */}
               {labelTicks.map((t) => (
-                <g key={`lbl-${t}`} className="font-mono text-[10px]" fill="#64748B">
+                <g
+                  key={`lbl-${t}`}
+                  className="font-mono text-[10px]"
+                  fill={isDark ? '#94A3B8' : '#64748B'}
+                >
                   {/* X-axis numbers along y = 0 */}
-                  <text
-                    x={toSvgX(t)}
-                    y={toSvgY(0) + 14}
-                    textAnchor="middle"
-                  >
+                  <text x={toSvgX(t)} y={toSvgY(0) + 14} textAnchor="middle">
                     {t}
                   </text>
                   {/* Y-axis numbers along x = 0 */}
-                  <text
-                    x={toSvgX(0) - 8}
-                    y={toSvgY(t) + 3.5}
-                    textAnchor="end"
-                  >
+                  <text x={toSvgX(0) - 8} y={toSvgY(t) + 3.5} textAnchor="end">
                     {t}
                   </text>
                 </g>
@@ -439,7 +467,7 @@ export const SlopeSniper: React.FC<SlopeSniperProps> = ({
                 x={PAD + PLOT_SIZE + 12}
                 y={toSvgY(0) + 4}
                 className="font-mono text-xs font-bold"
-                fill="#0F172A"
+                fill={isDark ? '#38BDF8' : '#0F172A'}
               >
                 x
               </text>
@@ -448,7 +476,7 @@ export const SlopeSniper: React.FC<SlopeSniperProps> = ({
                 y={PAD - 12}
                 textAnchor="middle"
                 className="font-mono text-xs font-bold"
-                fill="#0F172A"
+                fill={isDark ? '#38BDF8' : '#0F172A'}
               >
                 y
               </text>
@@ -462,10 +490,10 @@ export const SlopeSniper: React.FC<SlopeSniperProps> = ({
                     y1={previewSeg.y1}
                     x2={previewSeg.x2}
                     y2={previewSeg.y2}
-                    stroke="#2563EB"
+                    stroke={isDark ? '#22D3EE' : '#2563EB'}
                     strokeWidth={2.25}
                     strokeDasharray="6 5"
-                    opacity={0.75}
+                    opacity={0.8}
                   />
                 )}
 
@@ -475,8 +503,8 @@ export const SlopeSniper: React.FC<SlopeSniperProps> = ({
                     cx={toSvgX(0)}
                     cy={toSvgY(bValue)}
                     r={4.5}
-                    fill="#FFFFFF"
-                    stroke="#2563EB"
+                    fill={isDark ? '#070D1A' : '#FFFFFF'}
+                    stroke={isDark ? '#22D3EE' : '#2563EB'}
                     strokeWidth={2}
                   />
                 )}
@@ -488,7 +516,15 @@ export const SlopeSniper: React.FC<SlopeSniperProps> = ({
                     y1={firedSeg.y1}
                     x2={firedSeg.x2}
                     y2={firedSeg.y2}
-                    stroke={firedShot.evalResult.hitAllTargets ? '#059669' : '#DC2626'}
+                    stroke={
+                      firedShot.evalResult.hitAllTargets
+                        ? isDark
+                          ? '#34D399'
+                          : '#059669'
+                        : isDark
+                          ? '#FB7185'
+                          : '#DC2626'
+                    }
                     strokeWidth={firedShot.evalResult.hitAllTargets ? 3.25 : 2.5}
                     strokeDasharray={firedShot.evalResult.hitAllTargets ? undefined : '7 4'}
                   />
@@ -508,67 +544,62 @@ export const SlopeSniper: React.FC<SlopeSniperProps> = ({
 
                   return (
                     <g>
-                      {/* Shaded right triangle subtle fill */}
                       <polygon
                         points={`${p1x},${p1y} ${cornerX},${cornerY} ${p2x},${p2y}`}
                         fill="#F59E0B"
-                        opacity={0.12}
+                        opacity={isDark ? 0.16 : 0.12}
                       />
-                      {/* Horizontal Run Leg */}
                       <line
                         x1={p1x}
                         y1={p1y}
                         x2={cornerX}
                         y2={cornerY}
-                        stroke="#2563EB"
+                        stroke={isDark ? '#38BDF8' : '#2563EB'}
                         strokeWidth={2}
                         strokeDasharray="4 3"
                       />
-                      {/* Vertical Rise Leg */}
                       <line
                         x1={cornerX}
                         y1={cornerY}
                         x2={p2x}
                         y2={p2y}
-                        stroke="#D97706"
+                        stroke={isDark ? '#FBBF24' : '#D97706'}
                         strokeWidth={2}
                         strokeDasharray="4 3"
                       />
-                      {/* Run Label */}
                       <rect
                         x={(p1x + cornerX) / 2 - 28}
                         y={p1y + (riseVal >= 0 ? 6 : -22)}
                         width={56}
                         height={16}
                         rx={4}
-                        fill="#EFF6FF"
-                        stroke="#93C5FD"
+                        fill={isDark ? '#0C4A6E' : '#EFF6FF'}
+                        stroke={isDark ? '#38BDF8' : '#93C5FD'}
                       />
                       <text
                         x={(p1x + cornerX) / 2}
                         y={p1y + (riseVal >= 0 ? 17 : -11)}
                         textAnchor="middle"
                         className="font-mono text-[10px] font-bold"
-                        fill="#1D4ED8"
+                        fill={isDark ? '#E0F2FE' : '#1D4ED8'}
                       >
                         run +{runVal}
                       </text>
-                      {/* Rise Label */}
                       <rect
                         x={cornerX + (p2.x >= 5 ? -66 : 6)}
                         y={(cornerY + p2y) / 2 - 8}
                         width={60}
                         height={16}
                         rx={4}
-                        fill="#FFFBEB"
-                        stroke="#FCD34D"
+                        fill={isDark ? '#451A03' : '#FFFBEB'}
+                        stroke={isDark ? '#FBBF24' : '#FCD34D'}
                       />
                       <text
                         x={cornerX + (p2.x >= 5 ? -36 : 36)}
                         y={(cornerY + p2y) / 2 + 3.5}
                         textAnchor="middle"
                         className="font-mono text-[10px] font-bold"
-                        fill="#B45309"
+                        fill={isDark ? '#FEF3C7' : '#B45309'}
                       >
                         rise {riseVal >= 0 ? `+${riseVal}` : riseVal}
                       </text>
@@ -584,11 +615,11 @@ export const SlopeSniper: React.FC<SlopeSniperProps> = ({
                 width={PLOT_SIZE}
                 height={PLOT_SIZE}
                 fill="none"
-                stroke="#CBD5E1"
+                stroke={isDark ? '#1E3A5F' : '#CBD5E1'}
                 strokeWidth={1.25}
               />
 
-              {/* Red Hazard Points (Diamond + X shape for non-hue-only clarity) */}
+              {/* Red Hazard Points */}
               {problem.hazards.map((h, idx) => {
                 const hx = toSvgX(h.x);
                 const hy = toSvgY(h.y);
@@ -598,12 +629,19 @@ export const SlopeSniper: React.FC<SlopeSniperProps> = ({
                 return (
                   <g key={`hazard-${idx}`}>
                     {isHit && (
-                      <circle cx={hx} cy={hy} r={13} fill="#FEE2E2" stroke="#DC2626" strokeWidth={1.5} />
+                      <circle
+                        cx={hx}
+                        cy={hy}
+                        r={13}
+                        fill={isDark ? '#4C0519' : '#FEE2E2'}
+                        stroke="#F43F5E"
+                        strokeWidth={1.5}
+                      />
                     )}
                     <polygon
                       points={`${hx},${hy - 7} ${hx + 7},${hy} ${hx},${hy + 7} ${hx - 7},${hy}`}
-                      fill="#DC2626"
-                      stroke="#FFFFFF"
+                      fill={isDark ? '#F43F5E' : '#DC2626'}
+                      stroke={isDark ? '#FFE4E6' : '#FFFFFF'}
                       strokeWidth={1.5}
                     />
                     <text
@@ -611,7 +649,7 @@ export const SlopeSniper: React.FC<SlopeSniperProps> = ({
                       y={hy - 11}
                       textAnchor="middle"
                       className="font-mono text-[10px] font-semibold"
-                      fill="#B91C1C"
+                      fill={isDark ? '#FDA4AF' : '#B91C1C'}
                     >
                       ({h.x}, {h.y})
                     </text>
@@ -625,18 +663,30 @@ export const SlopeSniper: React.FC<SlopeSniperProps> = ({
                 const ty = toSvgY(t.y);
                 const { dx, dy, anchor } = clampLabelOffset(t.x, t.y);
                 const isTargetHit = solved;
-                const fillCol = isTargetHit ? '#059669' : '#2563EB';
-                const ringCol = isTargetHit ? '#A7F3D0' : '#BFDBFE';
+                const fillCol = isTargetHit
+                  ? isDark
+                    ? '#34D399'
+                    : '#059669'
+                  : isDark
+                    ? '#22D3EE'
+                    : '#2563EB';
+                const ringCol = isTargetHit
+                  ? isDark
+                    ? '#065F46'
+                    : '#A7F3D0'
+                  : isDark
+                    ? '#083344'
+                    : '#BFDBFE';
 
                 return (
                   <g key={`target-${idx}`}>
-                    <circle cx={tx} cy={ty} r={10} fill={ringCol} opacity={0.65} />
+                    <circle cx={tx} cy={ty} r={10} fill={ringCol} opacity={0.75} />
                     <circle
                       cx={tx}
                       cy={ty}
                       r={5.5}
                       fill={fillCol}
-                      stroke="#FFFFFF"
+                      stroke={isDark ? '#ECFEFF' : '#FFFFFF'}
                       strokeWidth={1.75}
                     />
                     <text
@@ -644,7 +694,15 @@ export const SlopeSniper: React.FC<SlopeSniperProps> = ({
                       y={ty + dy}
                       textAnchor={anchor}
                       className="font-mono text-[11px] font-bold"
-                      fill={isTargetHit ? '#065F46' : '#0F172A'}
+                      fill={
+                        isTargetHit
+                          ? isDark
+                            ? '#6EE7B7'
+                            : '#065F46'
+                          : isDark
+                            ? '#F1F5F9'
+                            : '#0F172A'
+                      }
                     >
                       {t.label ? `${t.label} ` : ''}({t.x}, {t.y})
                     </text>
@@ -658,10 +716,12 @@ export const SlopeSniper: React.FC<SlopeSniperProps> = ({
         {/* Right Control & Hint Deck */}
         <aside className="lg:col-span-5 space-y-5">
           {/* Coordinates & Aim Controls */}
-          <div className="bg-white border border-slate-200 rounded-xl p-6">
+          <div className="bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl p-6 transition-colors">
             <div className="flex items-center justify-between gap-4 mb-2">
-              <h2 className="font-display text-lg font-bold text-slate-900">Laser Calibration</h2>
-              <span className="text-xs font-medium text-slate-500">
+              <h2 className="font-display text-lg font-bold text-slate-900 dark:text-white">
+                Laser Calibration
+              </h2>
+              <span className="text-xs font-medium text-slate-500 dark:text-cyan-300">
                 {difficulty === 'warmup'
                   ? 'Live preview on'
                   : difficulty === 'standard'
@@ -671,13 +731,13 @@ export const SlopeSniper: React.FC<SlopeSniperProps> = ({
             </div>
 
             {/* Target Coordinates Summary */}
-            <div className="bg-slate-50 border border-slate-200 rounded-lg p-3.5 mb-5">
-              <p className="text-xs font-semibold text-slate-700 mb-1.5">
+            <div className="bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-3.5 mb-5">
+              <p className="text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
                 {difficulty === 'challenge'
                   ? 'Given Coordinates (Solve m and b)'
                   : 'Target Coordinates to Hit'}
               </p>
-              <div className="flex flex-wrap items-center gap-3 font-mono text-sm font-semibold text-slate-900 tabular-nums">
+              <div className="flex flex-wrap items-center gap-3 font-mono text-sm font-semibold text-slate-900 dark:text-cyan-300 tabular-nums">
                 {problem.targets.map((t) => (
                   <span key={`${t.x}-${t.y}`}>
                     {t.label ? `${t.label}: ` : ''}({t.x}, {t.y})
@@ -689,7 +749,7 @@ export const SlopeSniper: React.FC<SlopeSniperProps> = ({
             {difficulty !== 'challenge' ? (
               <div className="space-y-5">
                 {/* Current Equation Readout */}
-                <div className="bg-slate-900 text-white rounded-lg px-4 py-3 flex items-center justify-between gap-3">
+                <div className="bg-slate-900 dark:bg-[#070D1A] border border-slate-800 text-white rounded-lg px-4 py-3 flex items-center justify-between gap-3">
                   <span className="text-xs text-slate-400">Aimed Line</span>
                   <span className="font-mono text-lg font-bold tabular-nums">
                     {formatLinearEquation(currentControlM, bValue)}
@@ -699,18 +759,18 @@ export const SlopeSniper: React.FC<SlopeSniperProps> = ({
                 {/* Slope (m) Rise / Run Steppers */}
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-2.5">
-                    <span className="text-xs font-semibold text-slate-700">
+                    <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                       Slope (m = Rise / Run)
                     </span>
-                    <span className="font-mono text-sm font-bold text-blue-700 tabular-nums">
+                    <span className="font-mono text-sm font-bold text-blue-700 dark:text-cyan-300 tabular-nums">
                       m = {formatRational(currentControlM)}
                     </span>
                   </div>
 
                   <div className="grid grid-cols-2 gap-3">
                     {/* Rise Stepper */}
-                    <div className="border border-slate-200 rounded-lg p-3 bg-white">
-                      <span className="block text-[11px] font-medium text-slate-500 mb-2">
+                    <div className="border border-slate-200 dark:border-slate-800 rounded-lg p-3 bg-white dark:bg-slate-900">
+                      <span className="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-2">
                         Rise (Δy)
                       </span>
                       <div className="flex items-center justify-between gap-2">
@@ -723,11 +783,11 @@ export const SlopeSniper: React.FC<SlopeSniperProps> = ({
                             playStepSound(soundEnabled);
                           }}
                           aria-label="Decrease rise"
-                          className="p-2 rounded-md border border-slate-200 bg-slate-50 hover:bg-slate-100 disabled:opacity-40"
+                          className="p-2 rounded-md border border-slate-200 bg-slate-50 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:hover:bg-slate-700 disabled:opacity-40"
                         >
                           <Minus className="w-4 h-4" />
                         </button>
-                        <span className="font-mono text-base font-bold text-slate-900 tabular-nums">
+                        <span className="font-mono text-base font-bold text-slate-900 dark:text-white tabular-nums">
                           {rise > 0 ? `+${rise}` : rise}
                         </span>
                         <button
@@ -739,7 +799,7 @@ export const SlopeSniper: React.FC<SlopeSniperProps> = ({
                             playStepSound(soundEnabled);
                           }}
                           aria-label="Increase rise"
-                          className="p-2 rounded-md border border-slate-200 bg-slate-50 hover:bg-slate-100 disabled:opacity-40"
+                          className="p-2 rounded-md border border-slate-200 bg-slate-50 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:hover:bg-slate-700 disabled:opacity-40"
                         >
                           <Plus className="w-4 h-4" />
                         </button>
@@ -747,8 +807,8 @@ export const SlopeSniper: React.FC<SlopeSniperProps> = ({
                     </div>
 
                     {/* Run Stepper */}
-                    <div className="border border-slate-200 rounded-lg p-3 bg-white">
-                      <span className="block text-[11px] font-medium text-slate-500 mb-2">
+                    <div className="border border-slate-200 dark:border-slate-800 rounded-lg p-3 bg-white dark:bg-slate-900">
+                      <span className="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-2">
                         Run (Δx)
                       </span>
                       <div className="flex items-center justify-between gap-2">
@@ -761,11 +821,11 @@ export const SlopeSniper: React.FC<SlopeSniperProps> = ({
                             playStepSound(soundEnabled);
                           }}
                           aria-label="Decrease run"
-                          className="p-2 rounded-md border border-slate-200 bg-slate-50 hover:bg-slate-100 disabled:opacity-40"
+                          className="p-2 rounded-md border border-slate-200 bg-slate-50 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:hover:bg-slate-700 disabled:opacity-40"
                         >
                           <Minus className="w-4 h-4" />
                         </button>
-                        <span className="font-mono text-base font-bold text-slate-900 tabular-nums">
+                        <span className="font-mono text-base font-bold text-slate-900 dark:text-white tabular-nums">
                           +{run}
                         </span>
                         <button
@@ -777,7 +837,7 @@ export const SlopeSniper: React.FC<SlopeSniperProps> = ({
                             playStepSound(soundEnabled);
                           }}
                           aria-label="Increase run"
-                          className="p-2 rounded-md border border-slate-200 bg-slate-50 hover:bg-slate-100 disabled:opacity-40"
+                          className="p-2 rounded-md border border-slate-200 bg-slate-50 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:hover:bg-slate-700 disabled:opacity-40"
                         >
                           <Plus className="w-4 h-4" />
                         </button>
@@ -787,12 +847,16 @@ export const SlopeSniper: React.FC<SlopeSniperProps> = ({
                 </div>
 
                 {/* Y-Intercept (b) Control */}
-                <div className="pt-4 border-t border-slate-200">
+                <div className="pt-4 border-t border-slate-200 dark:border-slate-800">
                   <div className="flex items-center justify-between gap-2 mb-2.5">
-                    <label htmlFor="b-slider" className="text-xs font-semibold text-slate-700">
-                      Y-Intercept (b): <span className="font-mono text-slate-900">{bValue}</span>
+                    <label
+                      htmlFor="b-slider"
+                      className="text-xs font-semibold text-slate-700 dark:text-slate-300"
+                    >
+                      Y-Intercept (b):{' '}
+                      <span className="font-mono text-slate-900 dark:text-white">{bValue}</span>
                     </label>
-                    <span className="font-mono text-xs text-slate-500 tabular-nums">
+                    <span className="font-mono text-xs text-slate-500 dark:text-slate-400 tabular-nums">
                       (0, {bValue})
                     </span>
                   </div>
@@ -807,7 +871,7 @@ export const SlopeSniper: React.FC<SlopeSniperProps> = ({
                         playStepSound(soundEnabled);
                       }}
                       aria-label="Decrease y-intercept b"
-                      className="p-2 rounded-md border border-slate-200 bg-slate-50 hover:bg-slate-100 disabled:opacity-40"
+                      className="p-2 rounded-md border border-slate-200 bg-slate-50 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-white dark:hover:bg-slate-800 disabled:opacity-40"
                     >
                       <Minus className="w-4 h-4" />
                     </button>
@@ -823,7 +887,7 @@ export const SlopeSniper: React.FC<SlopeSniperProps> = ({
                         setBValue(Number(e.target.value));
                         setFiredShot(null);
                       }}
-                      className="flex-1 accent-blue-600 cursor-pointer"
+                      className="flex-1 accent-blue-600 dark:accent-cyan-400 cursor-pointer"
                     />
                     <button
                       type="button"
@@ -834,7 +898,7 @@ export const SlopeSniper: React.FC<SlopeSniperProps> = ({
                         playStepSound(soundEnabled);
                       }}
                       aria-label="Increase y-intercept b"
-                      className="p-2 rounded-md border border-slate-200 bg-slate-50 hover:bg-slate-100 disabled:opacity-40"
+                      className="p-2 rounded-md border border-slate-200 bg-slate-50 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-white dark:hover:bg-slate-800 disabled:opacity-40"
                     >
                       <Plus className="w-4 h-4" />
                     </button>
@@ -853,7 +917,7 @@ export const SlopeSniper: React.FC<SlopeSniperProps> = ({
                 <div>
                   <label
                     htmlFor="challenge-slope"
-                    className="block text-xs font-semibold text-slate-700 mb-1.5"
+                    className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5"
                   >
                     Slope (m) — integer or reduced fraction
                   </label>
@@ -868,14 +932,14 @@ export const SlopeSniper: React.FC<SlopeSniperProps> = ({
                       setInputError(null);
                     }}
                     placeholder="e.g. 2/3 or -3"
-                    className="w-full px-3.5 py-2.5 text-sm font-mono bg-white border border-slate-300 rounded-lg text-slate-900 placeholder:font-sans placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-600 disabled:bg-slate-100"
+                    className="w-full px-3.5 py-2.5 text-sm font-mono bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg text-slate-900 dark:text-white placeholder:font-sans placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-600 dark:focus:ring-cyan-400 disabled:bg-slate-100 dark:disabled:bg-slate-900/50"
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor="challenge-intercept"
-                    className="block text-xs font-semibold text-slate-700 mb-1.5"
+                    className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5"
                   >
                     Y-Intercept (b) — integer
                   </label>
@@ -890,7 +954,7 @@ export const SlopeSniper: React.FC<SlopeSniperProps> = ({
                       setInputError(null);
                     }}
                     placeholder="e.g. -4 or 5"
-                    className="w-full px-3.5 py-2.5 text-sm font-mono bg-white border border-slate-300 rounded-lg text-slate-900 placeholder:font-sans placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-600 disabled:bg-slate-100"
+                    className="w-full px-3.5 py-2.5 text-sm font-mono bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg text-slate-900 dark:text-white placeholder:font-sans placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-600 dark:focus:ring-cyan-400 disabled:bg-slate-100 dark:disabled:bg-slate-900/50"
                   />
                 </div>
               </form>
@@ -902,7 +966,7 @@ export const SlopeSniper: React.FC<SlopeSniperProps> = ({
                 <button
                   type="button"
                   onClick={handleFireLaser}
-                  className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
+                  className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 dark:bg-cyan-400 dark:text-slate-950 dark:hover:bg-cyan-300 transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 dark:focus-visible:ring-cyan-400 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-950"
                 >
                   <Crosshair className="w-4 h-4" aria-hidden="true" />
                   <span>Fire Laser</span>
@@ -911,7 +975,7 @@ export const SlopeSniper: React.FC<SlopeSniperProps> = ({
                 <button
                   type="button"
                   onClick={() => startNewRound(difficulty)}
-                  className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold text-white bg-emerald-700 rounded-lg hover:bg-emerald-800 transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2"
+                  className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold text-white bg-emerald-700 rounded-lg hover:bg-emerald-800 dark:bg-emerald-400 dark:text-slate-950 dark:hover:bg-emerald-300 transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 dark:focus-visible:ring-emerald-400 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-950"
                 >
                   <span>Next Target</span>
                   <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -923,9 +987,12 @@ export const SlopeSniper: React.FC<SlopeSniperProps> = ({
             {inputError && (
               <div
                 role="alert"
-                className="mt-4 rounded-lg border border-red-200 bg-red-50 p-3.5 flex items-start gap-2.5 text-sm text-red-900"
+                className="mt-4 rounded-lg border border-red-200 bg-red-50 dark:border-rose-500/40 dark:bg-rose-950/60 p-3.5 flex items-start gap-2.5 text-sm text-red-900 dark:text-rose-100"
               >
-                <AlertCircle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" aria-hidden="true" />
+                <AlertCircle
+                  className="w-4 h-4 text-red-600 dark:text-rose-400 shrink-0 mt-0.5"
+                  aria-hidden="true"
+                />
                 <span>{inputError}</span>
               </div>
             )}
@@ -937,24 +1004,27 @@ export const SlopeSniper: React.FC<SlopeSniperProps> = ({
                 aria-live="polite"
                 className={`mt-4 rounded-lg border p-4 flex items-start gap-3 ${
                   firedShot.evalResult.hitAllTargets
-                    ? 'bg-emerald-50 border-emerald-200 text-emerald-950'
-                    : 'bg-red-50 border-red-200 text-red-950'
+                    ? 'bg-emerald-50 border-emerald-200 text-emerald-950 dark:bg-emerald-950/60 dark:border-emerald-500/50 dark:text-emerald-100'
+                    : 'bg-red-50 border-red-200 text-red-950 dark:bg-rose-950/60 dark:border-rose-500/50 dark:text-rose-100'
                 }`}
               >
                 {firedShot.evalResult.hitAllTargets ? (
                   <CheckCircle2
-                    className="w-5 h-5 text-emerald-700 shrink-0 mt-0.5"
+                    className="w-5 h-5 text-emerald-700 dark:text-emerald-400 shrink-0 mt-0.5"
                     aria-hidden="true"
                   />
                 ) : (
-                  <AlertCircle className="w-5 h-5 text-red-600 shrink-0 mt-0.5" aria-hidden="true" />
+                  <AlertCircle
+                    className="w-5 h-5 text-red-600 dark:text-rose-400 shrink-0 mt-0.5"
+                    aria-hidden="true"
+                  />
                 )}
                 <div className="text-sm">
                   <p className="font-semibold">
                     {firedShot.evalResult.hitAllTargets ? 'DIRECT HIT · ' : 'SHOT MISSED · '}
                     {firedShot.evalResult.feedbackTitle}
                   </p>
-                  <p className="mt-1 text-slate-700 leading-relaxed">
+                  <p className="mt-1 text-slate-700 dark:text-slate-300 leading-relaxed">
                     {firedShot.evalResult.feedbackMessage}
                   </p>
                 </div>
@@ -963,18 +1033,23 @@ export const SlopeSniper: React.FC<SlopeSniperProps> = ({
           </div>
 
           {/* Gemini Tutor Hint Card */}
-          <div className="bg-white border border-slate-200 rounded-xl p-6">
+          <div className="bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl p-6 transition-colors">
             <div className="flex items-center justify-between gap-4 mb-3">
               <div className="flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-amber-600" aria-hidden="true" />
-                <h3 className="font-display text-base font-bold text-slate-900">
+                <Sparkles
+                  className="w-4 h-4 text-amber-600 dark:text-amber-400"
+                  aria-hidden="true"
+                />
+                <h3 className="font-display text-base font-bold text-slate-900 dark:text-white">
                   Slope &amp; Intercept Hint
                 </h3>
               </div>
-              <span className="text-xs text-slate-500">Won&apos;t break streak</span>
+              <span className="text-xs text-slate-500 dark:text-slate-400">
+                Won&apos;t break streak
+              </span>
             </div>
 
-            <p className="text-xs text-slate-600 leading-relaxed mb-4">
+            <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed mb-4">
               Need help computing rise over run or solving for the y-intercept b? Ask the Gemini
               tutor for a next-step nudge.
             </p>
@@ -983,7 +1058,7 @@ export const SlopeSniper: React.FC<SlopeSniperProps> = ({
               type="button"
               disabled={solved || hintLoading}
               onClick={handleRequestHint}
-              className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-amber-950 bg-amber-100 border border-amber-300 rounded-lg hover:bg-amber-200 transition-colors whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-amber-950 bg-amber-100 border border-amber-300 rounded-lg hover:bg-amber-200 dark:bg-amber-300 dark:border-amber-300 dark:hover:bg-amber-200 transition-colors whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {hintLoading ? (
                 <>
@@ -999,14 +1074,16 @@ export const SlopeSniper: React.FC<SlopeSniperProps> = ({
             </button>
 
             {hintText && (
-              <div className="mt-4 bg-amber-50 border border-amber-200 rounded-lg p-3.5 text-sm text-slate-800 leading-relaxed">
-                <p className="text-xs font-semibold text-amber-900 mb-1">Tutor Hint</p>
+              <div className="mt-4 bg-amber-50 dark:bg-slate-900 border border-amber-200 dark:border-amber-400/40 rounded-lg p-3.5 text-sm text-slate-800 dark:text-amber-100 leading-relaxed">
+                <p className="text-xs font-semibold text-amber-900 dark:text-amber-300 mb-1">
+                  Tutor Hint
+                </p>
                 <p>{hintText}</p>
               </div>
             )}
 
             {hintError && (
-              <div className="mt-4 bg-red-50 border border-red-200 rounded-lg p-3.5 text-xs text-red-900 leading-relaxed">
+              <div className="mt-4 bg-red-50 dark:bg-rose-950/60 border border-red-200 dark:border-rose-500/40 rounded-lg p-3.5 text-xs text-red-900 dark:text-rose-200 leading-relaxed">
                 {hintError}
               </div>
             )}

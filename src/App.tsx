@@ -3,15 +3,36 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { TopBar, type ActiveView } from './components/TopBar';
 import { ArcadeHub } from './components/ArcadeHub';
 import { EquationBreaker } from './components/EquationBreaker';
 import { SlopeSniper } from './components/SlopeSniper';
 import { IntersectionPoint } from './components/IntersectionPoint';
 
+const THEME_STORAGE_KEY = 'math1_arcade_theme';
+
 export default function App() {
   const [activeView, setActiveView] = useState<ActiveView>('hub');
+  const [isDark, setIsDark] = useState<boolean>(() => {
+    try {
+      const saved = localStorage.getItem(THEME_STORAGE_KEY);
+      if (saved === 'dark') return true;
+      if (saved === 'light') return false;
+    } catch {
+      // ignore storage errors
+    }
+    return false;
+  });
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', isDark);
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, isDark ? 'dark' : 'light');
+    } catch {
+      // ignore storage errors
+    }
+  }, [isDark]);
 
   // Equation Breaker stats
   const [ebStreak, setEbStreak] = useState(0);
@@ -23,7 +44,7 @@ export default function App() {
   const [ssBestStreak, setSsBestStreak] = useState(0);
   const [ssTotalSolved, setSsTotalSolved] = useState(0);
 
-  // Intersection Point stats
+  // Orbital Defense stats
   const [ipStreak, setIpStreak] = useState(0);
   const [ipBestStreak, setIpBestStreak] = useState(0);
   const [ipTotalSolved, setIpTotalSolved] = useState(0);
@@ -76,8 +97,13 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F7F8FA] text-slate-900">
-      <TopBar activeView={activeView} onNavigate={handleNavigate} />
+    <div className="min-h-screen flex flex-col bg-[#F7F8FA] text-slate-900 dark:bg-[#070D1A] dark:text-slate-100 transition-colors">
+      <TopBar
+        activeView={activeView}
+        isDark={isDark}
+        onToggleTheme={() => setIsDark((prev) => !prev)}
+        onNavigate={handleNavigate}
+      />
 
       <div className="flex-1">
         {activeView === 'hub' ? (
@@ -101,6 +127,7 @@ export default function App() {
             streak={ssStreak}
             bestStreak={ssBestStreak}
             totalSolved={ssTotalSolved}
+            isDark={isDark}
             onProblemSolved={handleSsSolved}
             onShotMissed={() => setSsStreak(0)}
           />
@@ -115,9 +142,9 @@ export default function App() {
         )}
       </div>
 
-      <footer className="border-t border-slate-200 bg-white">
-        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
-          <span>Math 1 Arcade v1.5 · California Common Core High School Math 1</span>
+      <footer className="border-t border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-950 transition-colors">
+        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500 dark:text-slate-400">
+          <span>Math 1 Arcade v1.6 · California Common Core High School Math 1</span>
           <span>Standards A-REI.B.3 · F-IF.B.4 · F-LE.A.2 · A-REI.C.6</span>
         </div>
       </footer>
