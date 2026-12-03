@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import express from 'express';
+import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { GoogleGenAI, ThinkingLevel } from '@google/genai';
@@ -144,7 +145,9 @@ async function startServer() {
     }
   });
 
-  let useStaticDist = process.env.NODE_ENV === 'production';
+  const isCompiledServer = path.basename(__dirname) === 'dist-server';
+  let useStaticDist = process.env.NODE_ENV === 'production' || isCompiledServer;
+
   if (!useStaticDist) {
     try {
       const { createServer: createViteServer } = await import('vite');
@@ -159,7 +162,15 @@ async function startServer() {
   }
 
   if (useStaticDist) {
-    const distDir = path.resolve(__dirname, 'dist');
+    const distCandidates = [
+      path.resolve(__dirname, 'dist'),
+      path.resolve(__dirname, '..', 'dist'),
+      path.resolve(process.cwd(), 'dist'),
+    ];
+    const distDir =
+      distCandidates.find((candidate) => fs.existsSync(path.join(candidate, 'index.html'))) ??
+      path.resolve(process.cwd(), 'dist');
+
     app.use(express.static(distDir));
     app.get('*', (_req, res) => {
       res.sendFile(path.join(distDir, 'index.html'));
