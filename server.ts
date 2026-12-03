@@ -33,7 +33,7 @@ function getGeminiClient(): GoogleGenAI {
 }
 
 async function generateHintWithRetry(ai: GoogleGenAI, prompt: string, systemInstruction: string) {
-  const maxAttempts = 3;
+  const maxAttempts = 2;
   let lastErr: unknown;
 
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
@@ -52,7 +52,7 @@ async function generateHintWithRetry(ai: GoogleGenAI, prompt: string, systemInst
     } catch (err) {
       lastErr = err;
       if (attempt < maxAttempts) {
-        await new Promise((resolve) => setTimeout(resolve, 500 * attempt));
+        await new Promise((resolve) => setTimeout(resolve, 400 * attempt));
       }
     }
   }
@@ -144,14 +144,21 @@ async function startServer() {
     }
   });
 
-  if (process.env.NODE_ENV !== 'production') {
-    const { createServer: createViteServer } = await import('vite');
-    const vite = await createViteServer({
-      server: { middlewareMode: true },
-      appType: 'spa',
-    });
-    app.use(vite.middlewares);
-  } else {
+  let useStaticDist = process.env.NODE_ENV === 'production';
+  if (!useStaticDist) {
+    try {
+      const { createServer: createViteServer } = await import('vite');
+      const vite = await createViteServer({
+        server: { middlewareMode: true },
+        appType: 'spa',
+      });
+      app.use(vite.middlewares);
+    } catch {
+      useStaticDist = true;
+    }
+  }
+
+  if (useStaticDist) {
     const distDir = path.resolve(__dirname, 'dist');
     app.use(express.static(distDir));
     app.get('*', (_req, res) => {
