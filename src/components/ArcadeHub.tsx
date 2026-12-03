@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { ArrowRight, BookOpen, Calculator, CheckCircle2, Compass, Layers, Scale } from 'lucide-react';
+import type { ActiveView } from './TopBar';
 
 interface ArcadeHubProps {
   bestStreak: number;
@@ -8,6 +9,57 @@ interface ArcadeHubProps {
   onLaunchSlopeSniper: () => void;
   onLaunchIntersectionPoint: () => void;
 }
+
+interface GameCatalogItem {
+  id: Exclude<ActiveView, 'hub'>;
+  title: string;
+  standard: string;
+  unit: string;
+  description: string;
+  image: string;
+  imageAlt: string;
+  fallbackFormula: string;
+  fallbackIcon: 'scale' | 'compass' | 'layers';
+}
+
+const ARCADE_GAMES: GameCatalogItem[] = [
+  {
+    id: 'equation-breaker',
+    title: 'Equation Breaker',
+    standard: 'A-REI.B.3',
+    unit: 'Linear Equations',
+    description:
+      'Tackle equations with distribution, like terms, and variables on both sides by selecting each inverse operation step-by-step.',
+    image: '/src/assets/images/card_equation_breaker_1796318513961.jpg',
+    imageAlt: 'Balance scale and fractured parentheses illustration for Equation Breaker',
+    fallbackFormula: '3(2x - 4) + 5 = 2x + 9',
+    fallbackIcon: 'scale',
+  },
+  {
+    id: 'slope-sniper',
+    title: 'Slope Sniper',
+    standard: 'F-IF.B.4 · F-LE.A.2',
+    unit: 'Linear Functions',
+    description:
+      'Dial in slope (m) via rise and run and y-intercept (b) to fire laser lines through target coordinates while avoiding red hazards.',
+    image: '/src/assets/images/card_linear_functions_1796318514009.jpg',
+    imageAlt: 'Isometric slope staircase illustration for Slope Sniper',
+    fallbackFormula: 'y = mx + b',
+    fallbackIcon: 'compass',
+  },
+  {
+    id: 'intersection-point',
+    title: 'Orbital Defense',
+    standard: 'A-REI.C.6',
+    unit: 'Systems of Equations',
+    description:
+      'Defend the tactical radar grid by triangulating crossfire lasers onto cloaked enemy drones, solving algebraic systems, and jamming anomalies.',
+    image: '/src/assets/images/card_systems_equations_1796318514397.jpg',
+    imageAlt: 'Intersecting coordinate trajectories illustration for Orbital Defense',
+    fallbackFormula: 'y = 2x + 1, x + y = 7',
+    fallbackIcon: 'layers',
+  },
+];
 
 export const ArcadeHub: React.FC<ArcadeHubProps> = ({
   bestStreak,
@@ -22,42 +74,39 @@ export const ArcadeHub: React.FC<ArcadeHubProps> = ({
     setImgErrors((prev) => ({ ...prev, [key]: true }));
   };
 
+  const launchGame = (id: GameCatalogItem['id']) => {
+    if (id === 'equation-breaker') onLaunchEquationBreaker();
+    else if (id === 'slope-sniper') onLaunchSlopeSniper();
+    else onLaunchIntersectionPoint();
+  };
+
   return (
     <main className="pb-20">
-      {/* Hero Section */}
+      {/* Compact Hero Section */}
       <section className="border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 drafting-grid transition-colors">
-        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-12 lg:py-16 grid grid-cols-1 lg:grid-cols-12 gap-10 items-stretch">
+        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-10 lg:py-14 grid grid-cols-1 lg:grid-cols-12 gap-10 items-stretch">
           <div className="lg:col-span-7 flex flex-col justify-center">
             <p className="text-sm font-medium text-blue-600 dark:text-cyan-400 mb-3">
-              California Common Core High School Math 1 · A-REI.B.3 · F-IF.B.4 · F-LE.A.2 ·
-              A-REI.C.6
+              California Common Core High School Math 1
             </p>
             <h1
               className="font-display text-4xl sm:text-5xl font-bold tracking-tight text-slate-900 dark:text-white leading-[1.1] mb-5"
               style={{ textWrap: 'balance' }}
             >
-              Master Math 1 Equations, Linear Functions, and Systems Step by Step
+              Master High School Math 1 Step by Step
             </h1>
             <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed max-w-2xl mb-8">
-              Build lasting algebraic fluency across three interactive games. Balance multi-step
-              equations, calibrate slope and y-intercept lasers, and lock onto linear system
-              intersections by graphing, substitution, or elimination.
+              Build lasting fluency across interactive Math 1 arcade challenges. Every game pairs
+              focused skill practice with immediate visual feedback and step-by-step AI tutor hints.
             </p>
 
             <div className="flex flex-wrap items-center gap-3">
-              <button
-                type="button"
-                onClick={onLaunchEquationBreaker}
-                className="inline-flex items-center gap-2 px-5 py-3 text-sm font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 dark:bg-cyan-400 dark:text-slate-950 dark:hover:bg-cyan-300 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 dark:focus-visible:ring-cyan-400 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-950"
-              >
-                <span>Play Equation Breaker</span>
-                <ArrowRight className="w-4 h-4" aria-hidden="true" />
-              </button>
               <a
                 href="#games-catalog"
-                className="inline-flex items-center gap-2 px-5 py-3 text-sm font-semibold text-slate-800 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 dark:bg-slate-900 dark:text-slate-200 dark:border-slate-700 dark:hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-2 px-5 py-3 text-sm font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 dark:bg-cyan-400 dark:text-slate-950 dark:hover:bg-cyan-300 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 dark:focus-visible:ring-cyan-400 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-950"
               >
-                Browse All 3 Games
+                <span>Browse Arcade Games</span>
+                <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </a>
             </div>
 
@@ -85,7 +134,7 @@ export const ArcadeHub: React.FC<ArcadeHubProps> = ({
                 <span className="text-xs font-medium tracking-wide text-slate-300">
                   Sample Proof · Equation Breaker
                 </span>
-                <span className="font-mono text-xs text-emerald-400">A-REI.B.3</span>
+                <span className="font-mono text-xs text-emerald-400">Step-by-Step</span>
               </div>
 
               <div className="mt-5 space-y-3 font-mono text-sm sm:text-base tabular-nums">
@@ -126,189 +175,106 @@ export const ArcadeHub: React.FC<ArcadeHubProps> = ({
         </div>
       </section>
 
-      {/* Game Modules Grid */}
-      <section id="games-catalog" className="max-w-[1200px] mx-auto px-4 sm:px-6 pt-14">
+      {/* Scalable Data-Driven Game Library */}
+      <section id="games-catalog" className="max-w-[1200px] mx-auto px-4 sm:px-6 pt-12">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
           <div>
             <h2 className="font-display text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
-              Arcade Modules
+              Game Library
             </h2>
             <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 mt-1">
-              Choose an interactive Math 1 challenge to begin practicing.
+              Select an interactive Math 1 game below to begin practicing.
             </p>
           </div>
-          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
-            3 Playable Modules · Full Math 1 Core Suite
+          <p className="text-xs sm:text-sm font-mono text-slate-500 dark:text-slate-400 tabular-nums">
+            {ARCADE_GAMES.length} Playable Games
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {/* Card 1: Playable Equation Breaker */}
-          <article className="bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden flex flex-col transition-colors">
-            <div className="aspect-[4/3] bg-slate-100 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 relative overflow-hidden">
-              {!imgErrors['breaker'] ? (
-                <img
-                  src="/src/assets/images/card_equation_breaker_1796318513961.jpg"
-                  alt="Balance scale and fractured parentheses illustration for Equation Breaker"
-                  referrerPolicy="no-referrer"
-                  onError={() => handleImgError('breaker')}
-                  className="w-full h-full object-cover"
-                />
-              ) : (
-                <div className="w-full h-full flex flex-col items-center justify-center bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-300 p-6">
-                  <Scale className="w-10 h-10 text-blue-600 dark:text-cyan-400 mb-2" aria-hidden="true" />
-                  <span className="font-mono text-sm font-semibold">3(2x - 4) + 5 = 2x + 9</span>
-                </div>
-              )}
-            </div>
-
-            <div className="p-6 flex flex-col flex-1">
-              <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 mb-2">
-                <span className="font-semibold text-emerald-700 dark:text-emerald-400">
-                  Playable Now
-                </span>
-                <span aria-hidden="true">·</span>
-                <span className="font-mono">A-REI.B.3</span>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          {ARCADE_GAMES.map((game) => (
+            <article
+              key={game.id}
+              className="bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden flex flex-col transition-colors"
+            >
+              <div className="aspect-[4/3] bg-slate-100 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 relative overflow-hidden">
+                {!imgErrors[game.id] ? (
+                  <img
+                    src={game.image}
+                    alt={game.imageAlt}
+                    referrerPolicy="no-referrer"
+                    onError={() => handleImgError(game.id)}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <div className="w-full h-full flex flex-col items-center justify-center bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-300 p-6">
+                    {game.fallbackIcon === 'scale' ? (
+                      <Scale
+                        className="w-10 h-10 text-blue-600 dark:text-cyan-400 mb-2"
+                        aria-hidden="true"
+                      />
+                    ) : game.fallbackIcon === 'compass' ? (
+                      <Compass
+                        className="w-10 h-10 text-blue-600 dark:text-cyan-400 mb-2"
+                        aria-hidden="true"
+                      />
+                    ) : (
+                      <Layers
+                        className="w-10 h-10 text-blue-600 dark:text-cyan-400 mb-2"
+                        aria-hidden="true"
+                      />
+                    )}
+                    <span className="font-mono text-sm font-semibold">{game.fallbackFormula}</span>
+                  </div>
+                )}
               </div>
 
-              <h3 className="font-display text-xl font-bold text-slate-900 dark:text-white mb-2">
-                Equation Breaker: Multi-Step Equations
-              </h3>
-
-              <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-6 flex-1">
-                Tackle equations with distribution, like terms, and variables on both sides by
-                selecting each inverse operation step-by-step.
-              </p>
-
-              <button
-                type="button"
-                onClick={onLaunchEquationBreaker}
-                className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 dark:bg-cyan-400 dark:text-slate-950 dark:hover:bg-cyan-300 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 dark:focus-visible:ring-cyan-400 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-950"
-              >
-                <span>Play Now</span>
-                <ArrowRight className="w-4 h-4" aria-hidden="true" />
-              </button>
-            </div>
-          </article>
-
-          {/* Card 2: Playable Slope Sniper (Linear Functions) */}
-          <article className="bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden flex flex-col transition-colors">
-            <div className="aspect-[4/3] bg-slate-100 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 relative overflow-hidden">
-              {!imgErrors['linear'] ? (
-                <img
-                  src="/src/assets/images/card_linear_functions_1796318514009.jpg"
-                  alt="Isometric slope staircase illustration for Slope Sniper"
-                  referrerPolicy="no-referrer"
-                  onError={() => handleImgError('linear')}
-                  className="w-full h-full object-cover"
-                />
-              ) : (
-                <div className="w-full h-full flex flex-col items-center justify-center bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-300 p-6">
-                  <Compass className="w-10 h-10 text-blue-600 dark:text-cyan-400 mb-2" aria-hidden="true" />
-                  <span className="font-mono text-sm font-semibold">y = mx + b</span>
+              <div className="p-6 flex flex-col flex-1">
+                <div className="flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400 mb-2">
+                  <span className="font-semibold text-blue-700 dark:text-cyan-300">{game.unit}</span>
+                  <span className="font-mono">{game.standard}</span>
                 </div>
-              )}
-            </div>
 
-            <div className="p-6 flex flex-col flex-1">
-              <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 mb-2">
-                <span className="font-semibold text-emerald-700 dark:text-emerald-400">
-                  Playable Now
-                </span>
-                <span aria-hidden="true">·</span>
-                <span className="font-mono">F-IF.B.4 · F-LE.A.2</span>
+                <h3 className="font-display text-xl font-bold text-slate-900 dark:text-white mb-2">
+                  {game.title}
+                </h3>
+
+                <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-6 flex-1">
+                  {game.description}
+                </p>
+
+                <button
+                  type="button"
+                  onClick={() => launchGame(game.id)}
+                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 dark:bg-cyan-400 dark:text-slate-950 dark:hover:bg-cyan-300 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 dark:focus-visible:ring-cyan-400 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-950"
+                >
+                  <span>Play Now</span>
+                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                </button>
               </div>
-
-              <h3 className="font-display text-xl font-bold text-slate-900 dark:text-white mb-2">
-                Slope Sniper: Linear Functions
-              </h3>
-
-              <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-6 flex-1">
-                Dial in slope (m) via rise and run and y-intercept (b) to fire laser lines through
-                target coordinates while avoiding red hazards.
-              </p>
-
-              <button
-                type="button"
-                onClick={onLaunchSlopeSniper}
-                className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 dark:bg-cyan-400 dark:text-slate-950 dark:hover:bg-cyan-300 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 dark:focus-visible:ring-cyan-400 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-950"
-              >
-                <span>Play Now</span>
-                <ArrowRight className="w-4 h-4" aria-hidden="true" />
-              </button>
-            </div>
-          </article>
-
-          {/* Card 3: Playable Orbital Defense (Systems of Equations) */}
-          <article className="bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden flex flex-col transition-colors">
-            <div className="aspect-[4/3] bg-slate-100 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 relative overflow-hidden">
-              {!imgErrors['systems'] ? (
-                <img
-                  src="/src/assets/images/card_systems_equations_1796318514397.jpg"
-                  alt="Intersecting coordinate trajectories illustration for Orbital Defense"
-                  referrerPolicy="no-referrer"
-                  onError={() => handleImgError('systems')}
-                  className="w-full h-full object-cover"
-                />
-              ) : (
-                <div className="w-full h-full flex flex-col items-center justify-center bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-300 p-6">
-                  <Layers className="w-10 h-10 text-blue-600 dark:text-cyan-400 mb-2" aria-hidden="true" />
-                  <span className="font-mono text-sm font-semibold">y = 2x + 1, x + y = 7</span>
-                </div>
-              )}
-            </div>
-
-            <div className="p-6 flex flex-col flex-1">
-              <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 mb-2">
-                <span className="font-semibold text-emerald-700 dark:text-emerald-400">
-                  Playable Now
-                </span>
-                <span aria-hidden="true">·</span>
-                <span className="font-mono">A-REI.C.6</span>
-              </div>
-
-              <h3 className="font-display text-xl font-bold text-slate-900 dark:text-white mb-2">
-                Orbital Defense: Systems of Equations
-              </h3>
-
-              <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-6 flex-1">
-                Defend the tactical radar grid by triangulating crossfire lasers onto cloaked enemy
-                drones, solving algebraic systems, and jamming parallel or overlapping anomalies.
-              </p>
-
-              <button
-                type="button"
-                onClick={onLaunchIntersectionPoint}
-                className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 dark:bg-cyan-400 dark:text-slate-950 dark:hover:bg-cyan-300 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 dark:focus-visible:ring-cyan-400 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-950"
-              >
-                <span>Play Now</span>
-                <ArrowRight className="w-4 h-4" aria-hidden="true" />
-              </button>
-            </div>
-          </article>
+            </article>
+          ))}
         </div>
       </section>
 
-      {/* Standards & How It Works Section */}
-      <section id="standards" className="max-w-[1200px] mx-auto px-4 sm:px-6 pt-16">
+      {/* How It Works Section */}
+      <section id="how-it-works" className="max-w-[1200px] mx-auto px-4 sm:px-6 pt-16">
         <div className="border-t border-slate-200 dark:border-slate-800 pt-12 grid grid-cols-1 lg:grid-cols-12 gap-10">
           <div className="lg:col-span-4">
             <div className="inline-flex items-center gap-2 text-xs font-semibold text-blue-600 dark:text-cyan-400 mb-2">
               <BookOpen className="w-4 h-4" aria-hidden="true" />
-              <span>California Common Core Alignment</span>
+              <span>Designed for Math 1 Fluency</span>
             </div>
             <h2 className="font-display text-2xl font-bold text-slate-900 dark:text-white mb-3">
               Built for High School Math 1
             </h2>
             <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-              Covers multi-step linear equations (<span className="font-mono">A-REI.B.3</span>),
-              linear functions (<span className="font-mono">F-IF.B.4</span> &amp;{' '}
-              <span className="font-mono">F-LE.A.2</span>), and systems of two linear equations (
-              <span className="font-mono">A-REI.C.6</span>).
+              Each game targets a core California Common Core Math 1 skill—displayed directly inside
+              the game—so students practice algebraic reasoning, graphing, and modeling in depth.
             </p>
           </div>
 
-          <div id="how-it-works" className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-3 gap-6">
+          <div className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-3 gap-6">
             <div className="bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl p-5 transition-colors">
               <div className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-white mb-2">
                 <Calculator className="w-4 h-4 text-blue-600 dark:text-cyan-400" aria-hidden="true" />

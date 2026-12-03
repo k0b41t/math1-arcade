@@ -144,8 +144,8 @@ export default function App() {
 
       <footer className="border-t border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-950 transition-colors">
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500 dark:text-slate-400">
-          <span>Math 1 Arcade v1.6 · California Common Core High School Math 1</span>
-          <span>Standards A-REI.B.3 · F-IF.B.4 · F-LE.A.2 · A-REI.C.6</span>
+          <span>Math 1 Arcade v1.7 · High School Math 1 Suite</span>
+          <span>California Common Core Aligned</span>
         </div>
       </footer>
     </div>
