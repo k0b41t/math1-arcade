@@ -27,13 +27,26 @@ function jsonResponse(payload: Record<string, unknown>, status = 200): Response 
 }
 
 function resolveApiKey(context?: FunctionContext): string | undefined {
-  const fromContext = context?.env?.GEMINI_API_KEY;
-  if (typeof fromContext === 'string' && fromContext.trim() && fromContext !== 'MY_GEMINI_API_KEY') {
-    return fromContext.trim();
-  }
-  const fromProcess = typeof process !== 'undefined' ? process.env?.GEMINI_API_KEY : undefined;
-  if (typeof fromProcess === 'string' && fromProcess.trim() && fromProcess !== 'MY_GEMINI_API_KEY') {
-    return fromProcess.trim();
+  const g = globalThis as Record<string, unknown>;
+  const metaEnv = (import.meta as unknown as { env?: Record<string, unknown> })?.env;
+  const procEnv =
+    (g.process as { env?: Record<string, unknown> } | undefined)?.env ??
+    (typeof process !== 'undefined' ? process.env : undefined);
+
+  const candidates: unknown[] = [
+    context?.env?.GEMINI_API_KEY,
+    g?.GEMINI_API_KEY,
+    procEnv?.GEMINI_API_KEY,
+    metaEnv?.GEMINI_API_KEY,
+  ];
+
+  for (const candidate of candidates) {
+    if (typeof candidate === 'string') {
+      const trimmed = candidate.trim();
+      if (trimmed && trimmed !== 'MY_GEMINI_API_KEY') {
+        return trimmed;
+      }
+    }
   }
   return undefined;
 }
@@ -163,6 +176,12 @@ export async function onRequestPost(context: FunctionContext): Promise<Response>
   }
 }
 
-export async function POST(request: Request): Promise<Response> {
-  return onRequestPost({ request });
+export async function POST(
+  request: Request,
+  context?: Omit<FunctionContext, 'request'> & { request?: Request; [key: string]: unknown }
+): Promise<Response> {
+  return onRequestPost({
+    ...(context ?? {}),
+    request,
+  });
 }
