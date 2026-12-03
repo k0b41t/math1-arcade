@@ -1,0 +1,8 @@
+{
+  "name": "Math 1 Arcade",
+  "description": "Interactive California Common Core Math 1 arcade featuring Equation Breaker for step-by-step multi-step linear equation solving with Gemini-powered algebraic hints.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
